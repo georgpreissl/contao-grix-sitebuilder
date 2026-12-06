@@ -1,0 +1,2 @@
+# Nicht in die über Composer/Packagist installierten Pakete aufnehmen
+/readme-images export-ignore
