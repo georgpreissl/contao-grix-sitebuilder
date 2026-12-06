@@ -2,11 +2,8 @@
 
 Grix vereinfacht das Erstellen und Bearbeiten von rasterbasierten Seiteninhalten in Contao. Artikel werden im Backend in einer Raster-Ansicht aus Reihen, Spalten und Inhaltselementen bearbeitet; im Frontend gibt Grix dafür Markup für das Grid von Bootstrap 5.3 aus.
 
-![screen1](https://user-images.githubusercontent.com/4385048/103889062-1336f100-50e6-11eb-8844-925954f57a4e.png)
-*Grix im Bearbeitungsmodus*
-
-![screen2](https://user-images.githubusercontent.com/4385048/103889097-23e76700-50e6-11eb-9dbd-29688838b3d2.png)
-*Grix in der Vorschau*
+![Der Grix-Editor im Contao-Backend: Werkzeugleiste mit Ausgabegeräten und Spalteneigenschaften, darunter eine Reihe mit drei Spalten und Inhaltselementen](readme-images/grix.png)
+*Der Grix-Editor im Contao-Backend*
 
 
 ## Inhalt
