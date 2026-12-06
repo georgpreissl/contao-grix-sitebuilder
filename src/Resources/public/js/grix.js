@@ -1,23 +1,73 @@
 (function($){
 
 
+    // URL eines Grix-Endpunkts, z.B. /contao/grix/save. Auf Backend-Seiten ist der
+    // Pfad der URL das Backend-Präfix (/contao), so passt es auch bei geändertem Präfix.
+    window.grixUrl = function(stAction) {
+        return window.location.pathname.replace(/\/$/, '') + '/grix/' + stAction;
+    };
+
+    // Ausgabegeräte = Bootstrap-5-Breakpoints (xs ohne Präfix)
+    const GRIX_DEVICES = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'];
+
+    // Reihenfolge von Spalten (Bootstrap 5: order-first, order-0 … order-5, order-last)
+    const GRIX_ORDER_STEPS = ['first', '0', '1', '2', '3', '4', '5', 'last'];
+
+    // Bootstrap-5-Klassen einer Spalte für Breite, Versatz und Reihenfolge,
+    // z. B. "col-12 col-md-6 offset-md-3 order-md-first" (für Backend und Frontend gleich)
+    function grixColClasses(obCol) {
+        var arCl = [];
+        var obPrefix = { width: 'col', offset: 'offset', order: 'order' };
+        for (var prop in obPrefix) {
+            if (!obCol[prop]) continue;
+            for (var i = 0; i < GRIX_DEVICES.length; i++) {
+                var dev = GRIX_DEVICES[i];
+                var v = obCol[prop][dev];
+                if (v === '' || v === undefined || v === null) continue;
+                arCl.push(obPrefix[prop] + (dev == 'xs' ? '' : '-' + dev) + '-' + v);
+            }
+        }
+        return arCl.join(' ');
+    }
+
+    // Abstand unterhalb (margin-bottom): Stufen und ihre Werte in rem.
+    // Im Frontend: Klassen mb-{gerät}-{stufe}, Werte in margin-bottom.css (--grix-space-*).
+    const GRIX_MB_STEPS = ['0', 'xs', 's', 'm', 'l', 'xl', 'xxl', '3xl', '4xl'];
+    const GRIX_MB_REM = { '0': 0, 'xs': .5, 's': 1, 'm': 1.5, 'l': 2, 'xl': 3, 'xxl': 4, '3xl': 6, '4xl': 8 };
+
+    // Wert prüfen; alte Werte der früheren Skala (Zahl = rem) auf die nächstliegende Stufe
+    function grixMbValue(v) {
+        if (v === undefined || v === null || v === '') return '';
+        v = String(v);
+        if (GRIX_MB_REM[v] !== undefined) return v;
+        if (!/^\d+$/.test(v)) return '';
+        var nr = parseInt(v, 10), stBest = '0', nrDiff = Infinity;
+        for (var i = 0; i < GRIX_MB_STEPS.length; i++) {
+            var d = Math.abs(GRIX_MB_REM[GRIX_MB_STEPS[i]] - nr);
+            if (d <= nrDiff) { nrDiff = d; stBest = GRIX_MB_STEPS[i]; }
+        }
+        return stBest;
+    }
+
     window.Grix = function(obCfg) {
 
 
 
-        var debug = false;
-        var boLbActive = false;
-        var obData = obCfg.data;
-        var arCEsUsed = obCfg.CEsUsed;
-        var level = 0;
-        var arAct = [];
-        var arResKeys = [38, 40, 49, 50, 51, 52, 83, 37, 39, 27, 32, 68];
-        var arBootProps = ['width', 'offset', 'push', 'pull', 'margin'];
-        const arDevices = ['xs', 'sm', 'md', 'lg'];
-        var device = 'lg';
-        var arConfDefault = ['12', '6-6', '3-3-3-3', '3-9', '9-3', '3-3-6', '6-3-3', '3-6-3', '4-4-4', '4-8', '8-4'];
-        var $grix = $('.grix');
-        var $body = $('body');
+        // unveränderliche Werte
+        const debug = false;
+        const arResKeys = [38, 40, 49, 50, 51, 52, 53, 54, 83, 37, 39, 27, 32, 68];
+        const arBootProps = ['width', 'offset', 'order', 'margin'];
+        const arDevices = GRIX_DEVICES;
+        const arConfDefault = ['12', '6-6', '3-3-3-3', '3-9', '9-3', '3-3-6', '6-3-3', '3-6-3', '4-4-4', '4-8', '8-4'];
+        const $grix = $('.grix');
+        const $body = $('body');
+
+        // Zustand des Editors
+        let boLbActive = false;         // Lightbox geöffnet
+        let obData = obCfg.data;        // Rasterdaten („Alles löschen“ ersetzt sie)
+        let arCEsUsed = obCfg.CEsUsed;  // IDs der Inhaltselemente im Raster
+        let arAct = [];                 // ausgewählte Elemente
+        let device = 'lg';              // aktuelle Geräteansicht
 
 
         this.init = function() {
@@ -30,9 +80,342 @@
             $('#DbgCEsUsedArr').text(arCEsUsed.join(','));
         }
 
+        // ------------------------------------------------------------------
+        // Frontend-Vorschau (Button „Vorschau“ bzw. Leertaste)
+        //
+        // Der aktuelle, auch ungespeicherte Stand wird an /contao/grix/preview
+        // geschickt und die Seite in einem iframe über Contaos Frontend-Vorschau
+        // geladen. Die iframe-Breite entspricht dem gewählten Ausgabegerät, damit
+        // die Media Queries des Themes greifen. Schlägt das fehl, bleibt die
+        // bisherige Raster-Vorschau (ohne Menüs) sichtbar.
+        // ------------------------------------------------------------------
+
+        // Übersetzung aus den Contao-Sprachdateien (tl_grix.xlf), vom Template übergeben
+        function t(stKey) {
+            var obLang = obCfg.lang || {};
+            return obLang[stKey] !== undefined ? obLang[stKey] : stKey;
+        }
+
+        var $previewFrame = null;
+        // Frontend-HTML, für das die (ausgeblendete) Vorschau geladen wurde
+        var stPreviewHtml = null;
+        // Breite der Frontend-Vorschau je Ausgabegerät (jeweils ab dem Breakpoint)
+        var obFrameDevices = {
+            xs: { label: t('deviceXs'), width: 390 },
+            sm: { label: t('deviceSm'), width: 576 },
+            md: { label: t('deviceMd'), width: 768 },
+            lg: { label: t('deviceLg'), width: 992 },
+            xl: { label: t('deviceXl'), width: 1200 },
+            xxl: { label: t('deviceXxl'), width: 1400 }
+        };
+
+        function togglePreview() {
+            if ($body.hasClass('grix_preview')) {
+                closePreview();
+            } else {
+                openPreview();
+            }
+        }
+
+        function openPreview() {
+            // keine unsichtbaren Änderungen per Tastatur, solange das Raster verdeckt ist
+            deselect();
+            // Raster sofort ausblenden, die Vorschau zeigt bis zum Laden „Wird geladen“
+            $body.addClass('grix_preview grix_preview_frame');
+
+            var stHtml = $('#ctrl_grixHtmlFrontend').val();
+
+            // Raster seit dem letzten Öffnen unverändert: geladene Vorschau wieder einblenden
+            if ($previewFrame && $previewFrame.hasClass('loaded') && stPreviewHtml === stHtml) {
+                $previewFrame.show();
+                sizePreviewFrame();
+                return;
+            }
+            removePreviewFrame();
+
+            var $wrap = $("<div class='grix_frame_wrap'>\
+                <div class='grix_frame_bar'>\
+                    <span class='grix_frame_info'>" + escHtml(t('js_previewTitle')) + "</span>\
+                    <span class='grix_frame_state'>" + escHtml(t('js_previewLoading')) + "</span>\
+                </div>\
+                <div class='grix_frame_viewport'></div>\
+            </div>");
+            $('.grix_grid').after($wrap);
+            $previewFrame = $wrap;
+
+            $.ajax({
+                url: grixUrl('preview'),
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    articleId: obCfg.articleId,
+                    grixHtmlFrontend: stHtml,
+                    REQUEST_TOKEN: Contao.request_token
+                },
+                success: function(data) {
+                    // Vorschau wurde inzwischen geschlossen
+                    if ($previewFrame !== $wrap) return;
+
+                    if (!data || data.status !== 'OK' || !data.url) {
+                        previewFrameError();
+                        return;
+                    }
+
+                    var $iframe = $("<iframe class='grix_frame'></iframe>").attr('title', t('js_previewTitle'));
+                    $iframe.on('load', function() {
+                        // nur das erste Laden; Klicks auf Links in der Vorschau nicht als „aktuell“ werten
+                        if ($wrap.hasClass('loaded')) {
+                            stPreviewHtml = null;
+                            return;
+                        }
+                        scrollPreviewToArticle($iframe[0], $wrap);
+                        $wrap.addClass('loaded');
+                        stPreviewHtml = stHtml;
+                        $wrap.find('.grix_frame_state').text(data.unsaved ? t('js_previewUnsaved') : t('js_previewSaved'));
+                    });
+                    // bewusst ohne #Sprungmarke: ein Anker-Sprung würde auch den umgebenden
+                    // Vorschau-Kasten scrollen und das iframe oben abschneiden
+                    $iframe.attr('src', data.url);
+                    $wrap.find('.grix_frame_viewport').append($iframe);
+                    sizePreviewFrame();
+                },
+                error: function() {
+                    if ($previewFrame === $wrap) previewFrameError();
+                }
+            });
+        }
+
+        // nur innerhalb des iframes zum Artikel scrollen (nicht die umgebenden Elemente)
+        function scrollPreviewToArticle(elIframe, $wrap) {
+            $wrap.find('.grix_frame_viewport').scrollTop(0).scrollLeft(0);
+            try {
+                var win = elIframe.contentWindow;
+                var elTarget = win.document.getElementById('grix-preview-target');
+                if (elTarget) {
+                    var nrTop = elTarget.getBoundingClientRect().top + win.scrollY - 20;
+                    win.scrollTo(0, Math.max(0, nrTop));
+                }
+            } catch (e) {
+                // anderer Host: kein Zugriff auf das iframe, Seite bleibt oben
+            }
+        }
+
+        function previewFrameError() {
+            $body.removeClass('grix_preview_frame');
+            $previewFrame.addClass('error');
+            $previewFrame.find('.grix_frame_state').text(t('js_previewError'));
+        }
+
+        // Geladene Vorschau nur ausblenden: Ist das Raster beim nächsten Öffnen
+        // unverändert, erscheint sie sofort wieder (ohne neu zu laden)
+        function closePreview() {
+            $body.removeClass('grix_preview grix_preview_frame');
+            if ($previewFrame && $previewFrame.hasClass('loaded')) {
+                $previewFrame.hide();
+            } else {
+                removePreviewFrame();
+            }
+        }
+
+        function removePreviewFrame() {
+            if ($previewFrame) {
+                $previewFrame.remove();
+                $previewFrame = null;
+            }
+            stPreviewHtml = null;
+        }
+
+        // iframe auf die Breite des Ausgabegeräts setzen und bei Platzmangel verkleinern
+        function sizePreviewFrame() {
+            // ausgeblendete Vorschau wird beim Wiedereinblenden neu vermessen
+            if (!$previewFrame || !$previewFrame.is(':visible')) return;
+
+            var $viewport = $previewFrame.find('.grix_frame_viewport');
+            var $iframe = $viewport.find('iframe');
+            var obDev = obFrameDevices[device] || obFrameDevices.lg;
+            var nrAvail = $viewport.innerWidth();
+            var nrScale = Math.min(1, nrAvail / obDev.width);
+            var nrHeight = Math.max(420, window.innerHeight - 180);
+
+            $viewport.css('height', nrHeight);
+            $iframe.css({
+                width: obDev.width,
+                height: Math.round(nrHeight / nrScale),
+                transform: 'scale(' + nrScale + ')',
+                marginLeft: nrScale < 1 ? 0 : Math.round((nrAvail - obDev.width) / 2)
+            });
+
+            $previewFrame.find('.grix_frame_info').text(
+                t('js_previewTitle') + ' · ' + obDev.label + ' ' + obDev.width + ' px' +
+                (nrScale < 1 ? ' · ' + t('js_previewScaled').replace('%s', Math.round(nrScale * 100)) : '')
+            );
+        }
+
+        // ------------------------------------------------------------------
+        // Grix-Templates (Etappe 1: nur das Spaltengerüst, ohne Inhaltselemente)
+        // ------------------------------------------------------------------
+
+        var arTemplates = [];
+
+        // Anzahl Reihen und Spalten eines Rasters, z. B. für „Reihen: 2 · Spalten: 5“
+        function countGrid(arElements) {
+            var ob = { rows: 0, cols: 0 };
+            (function walk(arEls) {
+                for (var i = 0; i < arEls.length; i++) {
+                    if (arEls[i].type == 'row') ob.rows++;
+                    if (arEls[i].type == 'col') ob.cols++;
+                    if (arEls[i].elements) walk(arEls[i].elements);
+                }
+            })(arElements || []);
+            return ob;
+        }
+
+        function dialogStatus($dialog, stText, boError) {
+            $dialog.find('.grix_dialog__status').text(stText || '').toggleClass('error', !!boError);
+        }
+
+        function initTemplateDialogs() {
+            var $save = $('#grix_tpl_save_dialog');
+            var $insert = $('#grix_tpl_insert_dialog');
+
+            $('.grix_dialog__cancel').off('click.grix').on('click.grix', function() {
+                $(this).closest('dialog')[0].close();
+            });
+
+            // Raster als Template speichern
+            $save.find('form').off('submit.grix').on('submit.grix', function(e) {
+                e.preventDefault();
+                var stTitle = $.trim($save.find('[name="title"]').val());
+                if (stTitle === '') {
+                    dialogStatus($save, t('js_tplTitleMissing'), true);
+                    $save.find('[name="title"]').trigger('focus');
+                    return;
+                }
+                dialogStatus($save, t('js_tplSaving'));
+                $.ajax({
+                    url: grixUrl('template/save'),
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        title: stTitle,
+                        description: $save.find('[name="description"]').val(),
+                        grixjs: JSON.stringify(obData),
+                        REQUEST_TOKEN: Contao.request_token
+                    },
+                    success: function(data) {
+                        if (!data || data.status !== 'OK') {
+                            dialogStatus($save, t('js_tplError'), true);
+                            return;
+                        }
+                        dialogStatus($save, t('js_tplSaved'));
+                        setTimeout(function() { if ($save[0].open) $save[0].close(); }, 900);
+                    },
+                    error: function() {
+                        dialogStatus($save, t('js_tplError'), true);
+                    }
+                });
+            });
+
+            // Template einfügen
+            $insert.find('form').off('submit.grix').on('submit.grix', function(e) {
+                e.preventDefault();
+                var nrId = parseInt($insert.find('[name="template"]:checked').val(), 10);
+                var obTpl = null;
+                for (var i = 0; i < arTemplates.length; i++) {
+                    if (arTemplates[i].id === nrId) obTpl = arTemplates[i];
+                }
+                if (!obTpl) {
+                    dialogStatus($insert, t('js_tplChoose'), true);
+                    return;
+                }
+                insertTemplate(obTpl, $insert.find('[name="mode"]:checked').val());
+                $insert[0].close();
+            });
+        }
+
+        function openTemplateSaveDialog() {
+            var $save = $('#grix_tpl_save_dialog');
+            $save.find('form')[0].reset();
+            dialogStatus($save, '');
+            deselect();
+            $save[0].showModal();
+        }
+
+        function openTemplateInsertDialog() {
+            var $insert = $('#grix_tpl_insert_dialog');
+            var $list = $insert.find('.grix_tpl_list');
+            $insert.find('form')[0].reset();
+            dialogStatus($insert, '');
+            $insert.find('.grix_dialog__confirm').prop('disabled', true);
+            $list.empty().append($('<p class="grix_dialog__hint"></p>').text(t('js_tplLoading')));
+            deselect();
+            $insert[0].showModal();
+
+            $.ajax({
+                url: grixUrl('template/list'),
+                type: 'POST',
+                dataType: 'json',
+                data: { REQUEST_TOKEN: Contao.request_token },
+                success: function(data) {
+                    $list.empty();
+                    arTemplates = (data && data.status === 'OK' && data.data) ? data.data : [];
+                    if (!arTemplates.length) {
+                        $list.append($('<p class="grix_dialog__hint"></p>').text(t('js_tplNone')));
+                        return;
+                    }
+                    for (var i = 0; i < arTemplates.length; i++) {
+                        var obTpl = arTemplates[i];
+                        var obCount = { rows: 0, cols: 0 };
+                        try { obCount = countGrid(JSON.parse(obTpl.grixJs || '[]')); } catch (err) {}
+                        var $item = $("<label class='grix_tpl_item'>\
+                            <input type='radio' name='template'>\
+                            <span class='grix_tpl_item__text'>\
+                                <span class='grix_tpl_item__title'></span>\
+                                <span class='grix_tpl_item__desc'></span>\
+                            </span>\
+                            <span class='grix_tpl_item__count'></span>\
+                        </label>");
+                        $item.find('input').val(obTpl.id).prop('checked', i === 0);
+                        $item.find('.grix_tpl_item__title').text(obTpl.title);
+                        $item.find('.grix_tpl_item__desc').text(obTpl.description || '');
+                        $item.find('.grix_tpl_item__count').text(t('js_tplStructure').replace('%s', obCount.rows).replace('%s', obCount.cols));
+                        $list.append($item);
+                    }
+                    $insert.find('.grix_dialog__confirm').prop('disabled', false);
+                },
+                error: function() {
+                    $list.empty();
+                    dialogStatus($insert, t('js_tplError'), true);
+                }
+            });
+        }
+
+        // Template ans Raster anhängen oder das Raster damit ersetzen. Beim Ersetzen bleiben
+        // die bisherigen Inhaltselemente im Artikel und können über „Inhaltselemente
+        // importieren“ wieder eingefügt werden. Gespeichert wird wie gewohnt mit „Speichern“.
+        function insertTemplate(obTpl, stMode) {
+            var arRows;
+            try {
+                arRows = normalizeGrixData(JSON.parse(obTpl.grixJs || '[]'));
+            } catch (err) {
+                return;
+            }
+            if (!arRows.length) return;
+
+            if (stMode === 'replace') obData.length = 0;
+            for (var i = 0; i < arRows.length; i++) obData.push(arRows[i]);
+
+            arCEsUsed = scanForCEs({ elements: obData }, []);
+            deselect();
+            drawGrix();
+        }
+
         function initUi() {
 
-            $(document).keydown(function(e) {
+            $(document).off('keydown.grix').on('keydown.grix', function(e) {
+                // keine Grix-Tastenkürzel beim Tippen in Feldern oder bei offenem Dialog
+                if ($(e.target).is('input, textarea, select, [contenteditable]') || $('.grix_dialog[open]').length) return;
+
                 var key = e.keyCode;
                 //console.log(key);
 
@@ -42,10 +425,7 @@
                     if ((e.ctrlKey || e.metaKey) && e.which == 83) $('input.grix_save').trigger('click');
 
                     // change device
-                    if (key == 49) $('.grix_device_xs').trigger('click');
-                    if (key == 50) $('.grix_device_sm').trigger('click');
-                    if (key == 51) $('.grix_device_md').trigger('click');
-                    if (key == 52) $('.grix_device_lg').trigger('click');
+                    if (key >= 49 && key <= 54) $('.grix_device').eq(key - 49).trigger('click');
 
                     // left and right keys
                     if (key == 37 && arAct.length) $('.grix_bt_width_minus').trigger('click');
@@ -62,7 +442,7 @@
                     if (key == 68 && (e.ctrlKey || e.metaKey)) duplicate();
 
                     // space bar – toggle preview
-                    if (key == 32) $body.toggleClass('grix_preview');
+                    if (key == 32) togglePreview();
 
                     e.preventDefault();
                 }
@@ -84,22 +464,38 @@
             $('.grix_device').click(function(e) {
                 device = $(this).data('device');
                 $(this).addClass('active').siblings().removeClass('active');
-                $body.removeClass('grix_xs grix_sm grix_md grix_lg');
+                $body.removeClass(arDevices.map(function(d) { return 'grix_' + d; }).join(' '));
                 for (var i = 0; i <= $(this).index('.grix_device'); i++) {
                     $body.addClass('grix_' + arDevices[i]);
                 };
                 drawGrix();
+                sizePreviewFrame();
             })
 
             $('.grix_device_switch').click(function(e) {
                 var ix = $('.grix_device.active').index('.grix_device');
-                ix = $(this).data('direction') == 'next' ? (ix + 1 > 3 ? 0 : ix + 1) : (ix - 1 < 0 ? 3 : ix - 1);
+                var nrLast = arDevices.length - 1;
+                ix = $(this).data('direction') == 'next' ? (ix + 1 > nrLast ? 0 : ix + 1) : (ix - 1 < 0 ? nrLast : ix - 1);
                 $('.grix_device').eq(ix).trigger('click');
             })
 
             $('.grix_toggle_preview').click(function(e) {
-                $body.toggleClass('grix_preview');
+                togglePreview();
             });
+
+            // Templates speichern / einfügen
+            $('.grix_tpl_save').click(function(e) {
+                e.preventDefault();
+                openTemplateSaveDialog();
+            });
+            $('.grix_tpl_insert').click(function(e) {
+                e.preventDefault();
+                openTemplateInsertDialog();
+            });
+            initTemplateDialogs();
+
+            // iframe-Vorschau an Fensterbreite anpassen
+            $(window).off('resize.grix').on('resize.grix', sizePreviewFrame);
 
             $('.grix_bt').click(function(e) {
 
@@ -114,20 +510,23 @@
 
                         if (dir == 'remove') {
                             var nrV = '';
+                        } else if (prop == 'margin' || prop == 'order') {
+                            // eine Stufe weiter auf der Skala (ausgehend vom auch geerbten Wert);
+                            // Reihenfolge ohne Wert beginnt bei 0
+                            var arSteps = prop == 'margin' ? GRIX_MB_STEPS : GRIX_ORDER_STEPS;
+                            var nrIx = arSteps.indexOf(getDeviceValue(obEl, prop).value);
+                            if (nrIx < 0) nrIx = arSteps.indexOf('0');
+                            nrIx += dir == 'minus' ? -1 : 1;
+                            nrIx = Math.max(0, Math.min(arSteps.length - 1, nrIx));
+                            var nrV = arSteps[nrIx];
                         } else {
                             var nrMin = 0;
-                            var nrMax = 12;
-                            var nrV = '';
+                            var nrMax = prop == 'offset' ? 11 : 12;
 
                             if (prop == 'width') nrMin = 1;
-                            if (prop == 'margin') nrMax = 20;
 
-                            // determine the current value of the property
-                            for (var dev in obEl[prop]) {
-                                var cv = obEl[prop][dev];
-                                if (cv != '') nrV = cv;
-                                if (dev == device) break;
-                            };
+                            // aktueller Wert, auch geerbt
+                            var nrV = getDeviceValue(obEl, prop).value;
 
                             // if no value has been set yet
                             if (nrV == '') {
@@ -145,15 +544,13 @@
                         obEl[prop][device] = String(nrV);
                         // eg: obEl.width.lg = 6
 
-                        $('.info_' + prop).text(nrV);
 
                         // adapt unitsConf of parent row
                         if (obEl.type == 'col' && prop == 'width') {
                             var obP = getTarget(arAct[i], 1);
                             var arConf = [];
                             for (var z = 0; z < obP.elements.length; z++) {
-                                var obCol = obP.elements[z];
-                                arConf.push(obCol.width[device]);
+                                arConf.push(getDeviceValue(obP.elements[z], 'width').value || '12');
                             }
                             obP.unitsConf[device] = arConf.join('-');
                         }
@@ -174,10 +571,6 @@
                 $('input[name="CEsUsed"]').val(stCEsUsed);
             });
 
-            // $('.grix_save').click(function(e) {
-            // saveGrix();
-            // e.preventDefault();
-            // });
 
         }
 
@@ -199,8 +592,8 @@
             ix = ix == undefined ? 0 : ix;
             var stId = typeof el == 'string' ? el : String(el.data("id"));
             var arId = stId.split("_");
-            var index = arId[arId.length - (ix + 1)];
-            return index;
+            // als Zahl: mit dem Text "1" ergäbe "1" + 1 = "11"
+            return parseInt(arId[arId.length - (ix + 1)], 10);
         }
 
         function scanForCEs(obj, ar) {
@@ -220,36 +613,42 @@
             $('.info').text('');
         }
 
+        // Ausgewählte Elemente kopieren; die Kopie steht direkt hinter dem Original.
+        // Von hinten nach vorne abarbeiten, damit sich die Positionen der übrigen
+        // ausgewählten Elemente durch das Einfügen nicht verschieben.
         function duplicate() {
-            for (var i = 0; i < arAct.length; i++) {
-                var id = String(arAct[i]);
-                var obT = getTarget(id);
+            var arIds = arAct.map(String).sort(function(a, b) {
+                var arA = a.split('_').map(Number), arB = b.split('_').map(Number);
+                for (var i = 0; i < Math.min(arA.length, arB.length); i++) {
+                    if (arA[i] !== arB[i]) return arB[i] - arA[i];
+                }
+                return arB.length - arA.length;
+            });
 
+            for (var i = 0; i < arIds.length; i++) {
+                var obT = getTarget(arIds[i]);
+                var obP = getTarget(arIds[i], 1);
+
+                // kopierte Inhaltselemente verweisen auf dasselbe Element
                 var arCEsFound = scanForCEs(obT, []);
-                // console.log('arCEsFound: ',arCEsFound);
-                for (var i = 0; i < arCEsFound.length; i++) {
-                    arCEsUsed.push(arCEsFound[i]);
-                };
-                // if (debug) updateDebug();
-                // if (debug) xi.m(arCEsUsed);
+                for (var z = 0; z < arCEsFound.length; z++) {
+                    arCEsUsed.push(arCEsFound[z]);
+                }
 
-                var obTCopy = JSON.parse(JSON.stringify(obT));
-                var obP = getTarget(id, 1);
-                obP.elements.splice(getIndex(id), 0, obTCopy);
-                drawGrix();
-            };
+                obP.elements.splice(getIndex(arIds[i]) + 1, 0, JSON.parse(JSON.stringify(obT)));
+            }
+            // bei mehreren Elementen haben sich Positionen verschoben: Auswahl aufheben,
+            // damit sie nicht auf andere Elemente zeigt (ein einzelnes bleibt ausgewählt)
+            if (arIds.length > 1) deselect();
+            drawGrix();
         }
-
-
-        // row functions
-
 
         function insertCol(el) {
             var obRow = getTarget(el);
             var obCol = new GrixCol();
             obCol.setDefault();
             // give it the width of the first column sibling
-            obCol.width[device] = obRow.elements[0].width[device];
+            obCol.width[device] = String(colWidth(obRow.elements[0]));
 
             obRow.elements.push(obCol);
             drawGrix();
@@ -349,18 +748,18 @@
             var stPhId = el.data('id');
 
             // var stFormData = $("#grixBeForm").serialize();
-            // stFormData += '&grixAction=save';
 
             // console.log(stPhId);
 
             $.ajax({
                 // url:     '/grixsave/666',
-                url: '/grixsave',
+                url: grixUrl('save'),
                 type: 'POST',
                 dataType: 'json',
                 data: {
                     articleId: obCfg.articleId,
-                    grixjs: $('#ctrl_grixJson').val()
+                    grixjs: $('#ctrl_grixJson').val(),
+                    REQUEST_TOKEN: Contao.request_token
                 },
                 async: true,
                 success: function(data, status) {
@@ -401,23 +800,6 @@
                 }
             });
 
-            /*
-
-			// Save the current status
-			$.ajax({
-				type: 'POST',
-				url: 'system/modules/gp_grix/ajax/ajax.php',
-				data: stFormData,
-				success: function(data){
-					// console.log(data);
-					// Status has been saved, now create the new CE
-					window.location.href = 'contao/main.php?do=article&table=tl_content&act=create&mode=2&pid='+obCfg.articleId+'&id='+obCfg.articleId+'&grix=create&rt='+obCfg.requTok+'&phid='+stPhId;
-				},
-				error: function (xhr, textStatus, errorThrown) {
-					alert('ajax error ' + (errorThrown ? errorThrown : xhr.status));
-				}
-			});
-*/
         }
 
         function insertRow(el) {
@@ -431,6 +813,11 @@
 
             obCol.elements.push(obRow);
             drawGrix();
+        }
+
+        // Breite einer Spalte für das aktuelle Gerät (auch geerbt), als Zahl
+        function colWidth(obCol) {
+            return parseInt(getDeviceValue(obCol, 'width').value, 10) || 12;
         }
 
         function deleteCol(el) {
@@ -454,12 +841,12 @@
             // how many units exist before deleting
             var nrUnitsExist = 0;
             for (var i = 0; i < arCols.length; i++) {
-                nrUnitsExist += parseInt(arCols[i].width[device]);
+                nrUnitsExist += colWidth(arCols[i]);
             }
             // console.log('nrUnitsExist: ',nrUnitsExist);
 
             // how many units will be subtracted
-            var nrUnitsToSubtr = obCol.width[device];
+            var nrUnitsToSubtr = colWidth(obCol);
             // console.log('nrUnitsToSubtr: ',nrUnitsToSubtr);
 
             // delete the col from the array
@@ -478,13 +865,13 @@
                 // add the new units-val to each col
                 for (i = 0; i < arCols.length; i++) {
                     var obCol = arCols[i];
-                    arUnitsConf.push(obCol.width[device]);
+                    arUnitsConf.push(colWidth(obCol));
                 }
 
                 // console.log('stUnitsConf:',stUnitsConf);
                 obRow.unitsConf[device] = arUnitsConf.join('-');
             } else {
-                obRow.unitsConf[device] = arCols[0].width[device];
+                obRow.unitsConf[device] = String(colWidth(arCols[0]));
 
             }
 
@@ -507,11 +894,12 @@
 
             // save the current status
             $.ajax({
-                url: '/grixsave',
+                url: grixUrl('save'),
                 type: 'POST',
                 data: {
                     articleId: obCfg.articleId,
-                    grixjs: $('#ctrl_grixJson').val()
+                    grixjs: $('#ctrl_grixJson').val(),
+                    REQUEST_TOKEN: Contao.request_token
                 },
                 success: function(data) {
                     // current status has been saved, now edit the CE
@@ -539,32 +927,6 @@
             if (debug) updateDebug();
         }
 
-        function deleteElement(el) {
-            // delete the element permanently
-            var obCol = getTarget(el, 1);
-            var obCE = getTarget(el);
-            // console.log('dle');
-            $.ajax({
-                type: 'POST',
-                url: 'system/modules/gp_grix/ajax/ajax.php',
-                data: {
-                    ceId: obCE.id,
-                    articleId: obCfg.articleId,
-                    grixAction: 'delete',
-                    'REQUEST_TOKEN': Contao.request_token
-                },
-                success: function(data) {
-                    // console.log("deleted!");
-                    // console.log(data);
-                    obCol.elements.splice(getIndex(el), 1);
-                    drawGrix();
-                },
-                error: function(xhr, textStatus, errorThrown) {
-                    alert('ajax error ' + (errorThrown ? errorThrown : xhr.status));
-                }
-            });
-        }
-
         function adjustRow(obRow, obCfgLb) {
             boLbActive = false;
             // add the choosen css classes to the row
@@ -574,7 +936,8 @@
             // console.log('arCols: ',arCols);
 
             for (var dev in obCfgLb.unitsConf) {
-                var stConf = String(obCfgLb.unitsConf[dev]);
+                var stConf = String(obCfgLb.unitsConf[dev] === undefined ? '' : obCfgLb.unitsConf[dev]).trim();
+                if (stConf === '') continue;
                 obRow.unitsConf[dev] = stConf;
 
                 var arConf = stConf.split('-');
@@ -625,18 +988,17 @@
             for (var i = 0; i < arAct.length; i++) {
                 $grix.find("[data-id='" + arAct[i] + "']").addClass('active');
 
-                var obEl = getTarget(arAct[i]);
-
-                for (var z = 0; z < arBootProps.length; z++) {
-                    var prop = arBootProps[z];
-                    if (obEl[prop]) {
-                        $('.info_' + prop).text(obEl[prop][device]);
-                    };
-                };
+                updateInfo(getTarget(arAct[i]));
             }
 
             $('.x').click(function(e) {
+                // Klick, der das Ziehen am Abstand beendet, ändert die Auswahl nicht
+                if (boMbDragged) {
+                    e.stopPropagation();
+                    return;
+                }
                 var id = String($(this).data('id'));
+                var stType;
 
                 if ($(this).hasClass('c')) {
                     stType = 'col';
@@ -663,14 +1025,7 @@
                 } else {
                     // select the element
                     e.shiftKey ? arAct.push(id) : arAct = [id];
-                    if (stType == 'col') {
-                        var obCol = getTarget($(this));
-                        for (var i = 0; i < arBootProps.length; i++) {
-                            var prop = arBootProps[i]
-                            var nrV = obCol[prop][device];
-                            $('.info_' + prop).text(nrV);
-                        };
-                    };
+                    updateInfo(getTarget($(this)));
                 }
 
                 $grix.removeClass('act_row act_col act_ce')
@@ -692,72 +1047,55 @@
 
 
 
+            initMarginDrag();
+
             $(".c_content").sortable({
                 connectWith: ".c_content",
                 forcePlaceholderSize: true,
                 placeholder: "ui-state-highlight",
                 addClasses: false,
-                start: function(event, ui) {},
-                drag: function() {},
-                receive: function(event, ui) {
-                    // get the menu of the targeted col
-                    $elColMenu = $(this).siblings('.c_menu');
+                cancel: 'input,textarea,button,select,option,.grix_mb__handle',
+                // Platz nach der Mausposition bestimmen (springt weniger als nach Überlappung)
+                tolerance: 'pointer',
+                cursor: 'grabbing',
+                // Platzhalter so groß wie das gezogene Element (Inhaltselement oder Reihe)
+                start: function(event, ui) {
+                    ui.placeholder.css({
+                        width: ui.item.outerWidth(),
+                        height: ui.item.outerHeight()
+                    });
                 },
+                // Spalte hervorheben, in die das Element eingefügt würde
+                over: function() {
+                    $grix.find('.c_inner.is-drop-target').removeClass('is-drop-target');
+                    $(this).closest('.c_inner').addClass('is-drop-target');
+                },
+                out: function() {
+                    $(this).closest('.c_inner').removeClass('is-drop-target');
+                },
+                deactivate: function() {
+                    $grix.find('.c_inner.is-drop-target').removeClass('is-drop-target');
+                },
+                // Nach dem Verschieben (in derselben oder in eine andere Spalte) die Daten
+                // anpassen: Ziel-Spalte zuerst ermitteln (Objekt, nicht Pfad – der Pfad kann sich
+                // durch das Entfernen verschieben), dann aus der Ausgangsspalte entfernen und an
+                // der neuen Position einfügen. Die neue Position im DOM (index()) entspricht dem
+                // Index im Ziel-Array, nachdem das Element aus der Ausgangsspalte entfernt wurde.
                 stop: function(event, ui) {
-                    // if the ce has been sorted in the same col
-                    if (typeof $elColMenu === 'undefined') {
-                        $elColMenu = $(this).siblings('.c_menu');
-                    };
-                    // get the id of the targeted col
-                    var id = $elColMenu.data('id');
+                    var $elItem = $(ui.item);
 
-                    // get the dragged dom element
-                    var $elCE = $(ui.item);
+                    // Zielspalte = Spalte, in der das Element jetzt im DOM steht
+                    var stTColId = String($elItem.closest('.c_content').siblings('.c_menu').data('id'));
 
-                    // get the origin col
-                    var obOCol = getTarget($elCE, 1);
-                    // console.log('obOCol: ',obOCol);
+                    var obOCol = getTarget($elItem, 1);
+                    var nrIOrig = getIndex($elItem);
+                    var obTCol = getTarget(stTColId);
+                    var nrITarget = $elItem.index();
 
-                    // get the index of the element to delete
-                    var nrIDel = getIndex($elCE);
-                    // console.log('nrIDel: ',nrIDel);
-
-                    // get the sorted content element
-                    var obCE = obOCol.elements[nrIDel];
-                    // console.log('obCE: ',obCE);
-
-                    // get the targeted row
-                    var obTRow = getTarget(id, 1);
-                    // console.log('obOCol.pos: ',obOCol.pos);
-
-                    // get the targeted col
-                    var obTCol = getTarget(id);
-                    // console.log('obTCol: ',obTCol);
-
-                    var boIsSameCol = (obOCol == obTCol);
-                    // console.log('boIsSameCol: ',boIsSameCol);
-
-                    // get the target index
-                    var nrTIndex = ui.item.index();
-                    // console.log('nrTIndex: ',nrTIndex);
-
-                    if (boIsSameCol) {
-                        if (getIndex(id) > nrTIndex) {
-                            // the element was been dragged upwards
-                            nrIDel += 1;
-                        } else {
-                            // the element was been dragged downwards
-                            nrTIndex++;
-                        };
-                    }
-                    // insert dragged element into the targeted array
-                    obTCol.elements.splice(nrTIndex, 0, obCE);
-
-                    // remove dragged element from the origin array
-                    obOCol.elements.splice(nrIDel, 1);
+                    var obEl = obOCol.elements.splice(nrIOrig, 1)[0];
+                    if (obEl) obTCol.elements.splice(nrITarget, 0, obEl);
 
                     drawGrix();
-
                 }
             });
 
@@ -825,7 +1163,9 @@
                 boLbActive = true;
                 obCfg.grixLightbox.activate({
                     'obTarget': getTarget($(this).parent()),
-                    'callBackFunction': adjustCol
+                    'callBackFunction': adjustCol,
+                    // IDs aller Inhaltselemente, die schon im Raster stehen
+                    'arUsedCEs': scanForCEs({ elements: obData }, [])
                 });
                 e.preventDefault();
                 e.stopPropagation();
@@ -855,11 +1195,7 @@
             })
 
             $('.del_ele').click(function(e) {
-                if (e.altKey) {
-                    deleteElement($(this).parent());
-                } else {
-                    removeElement($(this).parent());
-                };
+                removeElement($(this).parent());
                 e.preventDefault();
                 e.stopPropagation();
             })
@@ -876,11 +1212,36 @@
         }
 
 
+        // Text für HTML escapen
+        function escHtml(st) {
+            return String(st).replace(/[&<>"']/g, function(c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        // Beschriftung einer Reihe, z. B. „Reihe · 8-4“ (Aufteilung des aktuellen Ausgabegeräts)
+        function rowLabel(obRow) {
+            var stConf = getDeviceValue(obRow, 'unitsConf').value;
+            return t('js_row') + (stConf ? ' · ' + stConf : '');
+        }
+
+        // Beschriftung einer Spalte, z. B. „Spalte · 6“. Die Breite wird wie bei Bootstrap
+        // vom kleinsten Gerät nach oben vererbt, solange für ein Gerät nichts gesetzt ist.
+        function colLabel(obCol) {
+            var stW = '';
+            for (var i = 0; i < arDevices.length; i++) {
+                if (obCol.width && obCol.width[arDevices[i]]) stW = obCol.width[arDevices[i]];
+                if (arDevices[i] == device) break;
+            }
+            return t('js_col') + (stW ? ' · ' + stW : '');
+        }
+
         function createBeHtmlCode(arEls, level, id) {
             level++;
             var html = "";
             var nrElsY = arEls.length;
-            var stClassSingle = (nrElsY == 1 && level == 0 ? " single_row" : "");
+            // einzige Reihe der obersten Ebene (level ist hier schon erhöht: oberste Ebene = 1)
+            const stRowSingle = (nrElsY == 1 && level == 1 ? " single_row" : "");
             // console.log('arEls:',arEls);
 
             for (var y = 0; y < nrElsY; y++) {
@@ -890,66 +1251,11 @@
                 if (obEl.type == 'row') {
                     var idx = (id == '' ? y : id + "_" + y);
 
-                    html += "<div class='x r" + stClassSingle + "' data-id='" + idx + "' >\
-								<div class='r_content'>";
-
-                    if (obEl.elements) {
-                        // lets build some cols
-                        var arCols = obEl.elements;
-                        var nrEls = arCols.length;
-                        var stClassSingle = (nrEls == 1 ? " single_col" : "");
-
-                        for (var x = 0; x < nrEls; x++) {
-                            var obCol = arCols[x];
-                            var stNewId = (id == '' ? y + "_" + x : id + "_" + y + "_" + x);
-                            var stClass = "x c l" + level + stClassSingle;
-
-                            // add the bootstrap classes
-                            for (var i = 0; i < arBootProps.length; i++) {
-                                var prop = arBootProps[i]
-                                for (var dev in obCol[prop]) {
-                                    var stU = obCol[prop][dev];
-                                    if (stU !== "") {
-                                        if (prop == "width") {
-                                            if(dev == "xs") {
-                                                stClass += " col-" + stU;
-                                            } else {
-                                                stClass += " col-" + dev + "-" + stU;
-                                            }
-                                        } else {
-                                            stClass += " col-" + dev + "-" + prop + "-" + stU;
-                                        };
-                                    }
-                                }
-                            };
-
-                            html += "<div class='" + stClass + "' data-id='" + stNewId + "' >\
-										<div class='c_inner'>\
-                                            <div class='c_content'>";
-
-                            if (obCol.elements && obCol.elements.length > 0) {
-                                html += createBeHtmlCode(obCol.elements, level, stNewId);
-                            }
-
-                            html += "</div>\
-										<div class='menu c_menu cf' data-id='" + stNewId + "' data-type='col' >\
-											<a class='btn ins_row' title='Reihe in die Spalte einfügen' ></a>\
-											<a class='btn add_ce' title='Neues Inhaltselement in die Spalte einfügen' ></a>\
-											<a class='btn adj_col' title='Spalte konfigurieren' ></a>\
-											<a class='btn del_col' title='Spalte löschen' ></a>\
-											<span class='db_info db_id'>" + stNewId + "</span>\
-											<span class='db_info db_level'>" + level + "</span>\
-										</div>\
-                                    </div>\
-                                </div>";
-                        }
-                    }
-
-                    html += "</div>\
-								<div class='menu r_menu cf' data-id='" + idx + "' data-type='row' >\
-									<a class='btn ins_col' data-type='row' title='Spalte hinzufügen' ></a>\
-									<a class='btn add_row' data-type='row' title='Reihe danach hinzufügen' ></a>\
-									<a class='btn adj_row' title='Reihe konfigurieren' ></a>\
+                    var stRowMenu = "<div class='menu r_menu cf' data-id='" + idx + "' data-type='row' >\
+									<span class='grix_lbl grix_lbl--row'>" + escHtml(rowLabel(obEl)) + "</span>\
+									<a class='btn ins_col' data-type='row' title='" + escHtml(t('js_insertColRight')) + "' ></a>\
+									<a class='btn add_row' data-type='row' title='" + escHtml(t('js_addRowBelow')) + "' ></a>\
+									<a class='btn adj_row' title='" + escHtml(t('js_configureRow')) + "' ></a>\
 									<div class='btn split_col' style='background-image:url(" + checkIcon(obEl) + ")' >\
 										<div class='h_menu h_menu_split_col'>\
 											<a class='btn hmi_sc' data-units='12' ></a>\
@@ -965,16 +1271,56 @@
 											<a class='btn hmi_sc' data-units='8-4' ></a>\
 										</div>\
 									</div>\
-									<a class='btn reorder' data-dir='up' title='Reihe nach oben verschieben' ></a>\
-									<a class='btn reorder' data-dir='down' title='Reihe nach unten verschieben' ></a>\
-									<a class='btn del_row' title='Reihe löschen' ></a>\
+									<a class='btn reorder' data-dir='up' title='" + escHtml(t('js_moveRowUp')) + "' ></a>\
+									<a class='btn reorder' data-dir='down' title='" + escHtml(t('js_moveRowDown')) + "' ></a>\
+									<a class='btn del_row' title='" + escHtml(t('js_deleteRow')) + "' ></a>\
 									<span class='db_info db_id'>" + idx + "</span>\
 								</div>";
-                                var mb = createBeMargin(obEl);
-                                if(mb !== ''){
-                                    html +=	"<div class='ce_mb'>Margin: " + mb + "</div>"
-                                }
-                                html += "</div>";
+
+                    var obRowMb = marginBand(obEl);
+                    html += "<div class='x r" + stRowSingle + (obRowMb.h ? " has-mb" : "") + "' data-id='" + idx + "'" + (obRowMb.h ? " style='--grix-mb-h:" + obRowMb.h + "px'" : "") + " >" + stRowMenu + "\
+								<div class='r_content'>";
+
+                    if (obEl.elements) {
+                        // lets build some cols
+                        var arCols = obEl.elements;
+                        var nrEls = arCols.length;
+                        var stColSingle = (nrEls == 1 ? " single_col" : "");
+
+                        for (var x = 0; x < nrEls; x++) {
+                            var obCol = arCols[x];
+                            var stNewId = (id == '' ? y + "_" + x : id + "_" + y + "_" + x);
+                            var stClass = "x c l" + level + stColSingle;
+
+                            // Bootstrap-Klassen (Breite, Versatz, Reihenfolge)
+                            stClass += ' ' + grixColClasses(obCol);
+
+                            html += "<div class='" + stClass + "' data-id='" + stNewId + "' >\
+										<div class='c_inner'>\
+                                            <div class='c_content'>";
+
+                            if (obCol.elements && obCol.elements.length > 0) {
+                                html += createBeHtmlCode(obCol.elements, level, stNewId);
+                            }
+
+                            html += "</div>\
+										<div class='menu c_menu cf' data-id='" + stNewId + "' data-type='col' >\
+											<span class='grix_lbl grix_lbl--col'>" + escHtml(colLabel(obCol)) + "</span>\
+											<a class='btn ins_row' title='" + escHtml(t('js_insertRowIntoCol')) + "' ></a>\
+											<a class='btn add_ce' title='" + escHtml(t('js_addCeToCol')) + "' ></a>\
+											<a class='btn adj_col' title='" + escHtml(t('js_configureCol')) + "' ></a>\
+											<a class='btn del_col' title='" + escHtml(t('js_deleteCol')) + "' ></a>\
+											<span class='db_info db_id'>" + stNewId + "</span>\
+											<span class='db_info db_level'>" + level + "</span>\
+										</div>\
+                                    </div>" + marginBand(obCol).html + "\
+                                </div>";
+                        }
+                    }
+
+                    html += "</div>";
+                    html += obRowMb.html;
+                    html += "</div>";
                 }
 
                 // lets build a content-element
@@ -985,18 +1331,16 @@
 
                     html += "<div class='" + stClass + "' data-id='" + stNewId + "' >\
 								<div class='ce_content'>\
-								<div class='ce_content-el'>" + stCeHtml + "</div>\
 								<div class='menu ce_menu cf' data-id='" + stNewId + "' >\
-									<a class='btn edi_ele' title='Inhaltselement bearbeiten' ></a>\
-									<a class='btn ins_ele' title='Inhaltselement danach einfügen' ></a>\
-									<a class='btn del_ele' title='Inhaltselement aus dem Raster entfernen' ></a>\
+									<span class='grix_lbl grix_lbl--ce'>" + escHtml($('#grixce_' + obEl.id).data('label') || '') + "</span>\
+									<a class='btn edi_ele' title='" + escHtml(t('js_editCe')) + "' ></a>\
+									<a class='btn ins_ele' title='" + escHtml(t('js_insertCeAfter')) + "' ></a>\
+									<a class='btn del_ele' title='" + escHtml(t('js_removeCe')) + "' ></a>\
 									<span class='db_info db_id'>" + stNewId + "</span>\
 								</div>\
+								<div class='ce_content-el'>" + stCeHtml + "</div>\
 								</div>";
-                                var mb = createBeMargin(obEl);
-                                if(mb !== ''){
-                                    html +=	"<div class='ce_mb'>Margin: " + mb + "</div>"
-                                }
+                    html += marginBand(obEl).html;
                     html +=	"</div>";
 
                 }
@@ -1035,25 +1379,8 @@
                             var stClass = "col";
                             stClass = createFeMargin(obCol, stClass);
 
-                            // add the bootstrap classes
-                            for (var i = 0; i < arBootProps.length; i++) {
-                                var prop = arBootProps[i]
-                                for (var dev in obCol[prop]) {
-                                    // console.log(dev);
-                                    var stU = obCol[prop][dev];
-                                    if (stU !== "") {
-                                        if (prop == "width") {
-                                            if(dev == "xs") {
-                                                stClass += " col-" + stU;
-                                            } else {
-                                                stClass += " col-" + dev + "-" + stU;
-                                            }                                            
-                                        } else {
-                                            stClass += " col-" + dev + "-" + prop + "-" + stU;
-                                        };
-                                    }
-                                }
-                            };
+                            // Bootstrap-Klassen (Breite, Versatz, Reihenfolge)
+                            stClass += ' ' + grixColClasses(obCol);
 
                             // Add the classes selected by the user
                             stClass = obCol.classes ? stClass + " " + obCol.classes.join(" ") : stClass;
@@ -1087,27 +1414,142 @@
 
 
 
-        function createBeMargin(el) {
-            // console.log('margin: ',el.margin[device]);
-            // return el.margin[device];
+        // ------------------------------------------------------------------
+        // Abstand unterhalb (margin-bottom) im Backend
+        // ------------------------------------------------------------------
 
-            var stM = "";
+        // Anzeige in der Werkzeugleiste
+        function propInfo(prop, v) {
+            if (v === '' || v === undefined || v === null) return '';
+            if (prop == 'margin') return String(v).toUpperCase();
+            if (prop == 'order' && v == 'first') return t('js_orderFirst');
+            if (prop == 'order' && v == 'last') return t('js_orderLast');
+            return v;
+        }
+
+        // Werte des markierten Elements in der Werkzeugleiste (Feld zwischen – und +);
+        // ein geerbter Wert erscheint blasser
+        function updateInfo(obEl) {
+            for (var i = 0; i < arBootProps.length; i++) {
+                var prop = arBootProps[i];
+                var ob = getDeviceValue(obEl, prop);
+                $('.info_' + prop).text(propInfo(prop, ob.value))
+                    .closest('.grix_value').toggleClass('is-inherited', ob.inherited);
+            }
+        }
+
+        // Abstand eines Elements für das aktuelle Gerät; ohne eigenen Wert der des
+        // nächstkleineren Geräts (wie im Frontend)
+        function getMargin(el) {
+            return getDeviceValue(el, 'margin');
+        }
+
+        // Wert einer Eigenschaft (width, offset, …, margin) für das aktuelle Gerät,
+        // sonst geerbt vom nächstkleineren Gerät (mobile first wie Bootstrap)
+        function getDeviceValue(el, prop) {
+            var ob = { value: '', from: '', inherited: false };
+            if (!el || !el[prop]) return ob;
             for (var z = 0; z < arDevices.length; z++) {
-                var cmb = el.margin[arDevices[z]];
-                if (cmb != "") {
-                    stM = cmb;
-                };
-                if (arDevices[z] == device) {
-                    break;
-                };
+                var v = el[prop][arDevices[z]];
+                if (v !== '' && v !== undefined && v !== null) {
+                    ob.value = String(v);
+                    ob.from = arDevices[z];
+                }
+                if (arDevices[z] == device) break;
+            }
+            ob.inherited = ob.value !== '' && ob.from != device;
+            return ob;
+        }
+
+        // Höhe der Anzeige: wächst mit der Stufe, verkleinert (10 px je rem)
+        function mbHeight(stV) {
+            return stV === '0' ? 12 : Math.round(12 + (GRIX_MB_REM[stV] || 0) * 10);
+        }
+
+        function deviceName(stDev) {
+            return t('device' + stDev.charAt(0).toUpperCase() + stDev.slice(1));
+        }
+
+        function fmtRem(nr) {
+            return nr.toLocaleString(document.documentElement.lang || undefined) + ' rem';
+        }
+
+        // schraffierte Fläche unter einem Element; { html, h }
+        function marginBand(el) {
+            var ob = getMargin(el);
+            // nichts gesetzt oder geerbtes 0: keine Anzeige
+            if (ob.value === '' || (ob.value === '0' && ob.inherited)) return { html: '', h: 0 };
+
+            var nrH = mbHeight(ob.value);
+            var stLabel = '↓ ' + propInfo('margin', ob.value);
+            var stTitle = t('js_marginTitle').replace('%s', propInfo('margin', ob.value) + ' (' + fmtRem(GRIX_MB_REM[ob.value] || 0) + ')');
+            if (ob.inherited) {
+                stLabel += ' · ' + t('js_marginFrom').replace('%s', deviceName(ob.from));
+                stTitle += ' – ' + t('js_marginInherited').replace('%s', deviceName(ob.from));
+            }
+            stTitle += '\n' + t('js_marginDrag');
+
+            var stClass = 'grix_mb' + (ob.inherited ? ' grix_mb--inherited' : '') + (ob.value === '0' ? ' grix_mb--zero' : '');
+            return {
+                h: nrH,
+                html: "<div class='" + stClass + "' style='height:" + nrH + "px' title='" + escHtml(stTitle) + "' data-value='" + escHtml(ob.value) + "'>"
+                    + "<span class='grix_mb__lbl'>" + escHtml(stLabel) + "</span>"
+                    + "<span class='grix_mb__handle'></span>"
+                    + "</div>"
             };
-            return stM;
+        }
+
+        // Abstand durch Ziehen am unteren Rand ändern; übernommen wird beim Loslassen
+        var boMbDragged = false;
+
+        function initMarginDrag() {
+            $grix.find('.grix_mb__handle').on('pointerdown', function(e) {
+                if (e.button !== undefined && e.button !== 0) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                var $band = $(this).closest('.grix_mb');
+                var $el = $band.parent('.x');
+                var obEl = getTarget($el);
+                var $lbl = $band.find('.grix_mb__lbl');
+                var nrStartY = e.clientY;
+                var stStart = getMargin(obEl).value;
+                var nrStartH = mbHeight(stStart);
+                var stNew = stStart;
+
+                $band.addClass('is-dragging').removeClass('grix_mb--inherited grix_mb--zero');
+                $body.addClass('grix-mb-dragging');
+
+                $(document).on('pointermove.grixmb', function(ev) {
+                    var nrH = nrStartH + (ev.clientY - nrStartY);
+                    var stBest = GRIX_MB_STEPS[0], nrDiff = Infinity;
+                    for (var i = 0; i < GRIX_MB_STEPS.length; i++) {
+                        var d = Math.abs(mbHeight(GRIX_MB_STEPS[i]) - nrH);
+                        if (d < nrDiff) { nrDiff = d; stBest = GRIX_MB_STEPS[i]; }
+                    }
+                    if (stBest !== stNew) {
+                        stNew = stBest;
+                        $band.css('height', mbHeight(stNew) + 'px');
+                        $lbl.text('↓ ' + propInfo('margin', stNew));
+                        if ($el.hasClass('r')) $el[0].style.setProperty('--grix-mb-h', mbHeight(stNew) + 'px');
+                    }
+                }).on('pointerup.grixmb pointercancel.grixmb', function(ev) {
+                    $(document).off('.grixmb');
+                    $body.removeClass('grix-mb-dragging');
+                    boMbDragged = true;
+                    setTimeout(function() { boMbDragged = false; }, 0);
+
+                    if (ev.type == 'pointerup' && stNew !== stStart) {
+                        obEl.margin[device] = stNew;
+                    }
+                    drawGrix();
+                });
+            });
         }
 
         function createFeMargin(el, cl) {
             for (var dev in el.margin) {
-                var stV = el.margin[dev];
-                // console.log(stV);
+                var stV = grixMbValue(el.margin[dev]);
                 if (stV !== "") {
                     cl += " mb-" + dev + "-" + stV;
                 }
@@ -1135,32 +1577,6 @@
                 stJsonBeautyfied = syntaxHighlight(stJsonBeautyfied);
                 $('.grix__debuginfo-data').html(stJsonBeautyfied);
             };
-
-            // $grix.removeClass('saved');
-            // saveGrix(stJson,stHtmlFe);
-        }
-
-
-        // Save with ajax – due to cache problems not working :(
-
-        function saveGrix() {
-            $grix.addClass('saving');
-            var stFormData = $("#grixBeForm").serialize();
-            stFormData += '&grixAction=save';
-            $.ajax({
-                type: 'POST',
-                url: 'system/modules/gp_grix/ajax/ajax.php',
-                data: stFormData,
-                success: function(data) {
-                    // console.log(data);
-                    $grix.removeClass('saving');
-                    $grix.addClass('saved');
-
-                },
-                error: function(xhr, textStatus, errorThrown) {
-                    alert('ajax error ' + (errorThrown ? errorThrown : xhr.status));
-                }
-            });
 
         }
 
@@ -1190,6 +1606,181 @@
 
     }
 
+
+    // ------------------------------------------------------------------
+    // Start (Turbo-kompatibel)
+    //
+    // Das Contao-Backend wechselt Seiten per Turbo, ohne Neuladen. Dabei
+    // gibt es kein DOMContentLoaded, und neue <head>-Skripte laden asynchron.
+    // Deshalb startet Grix über einen Handshake:
+    //  - Das Template legt window.grixPageConfig an und ruft grixBoot() auf,
+    //    falls grix.js schon geladen ist (normaler Aufruf, erneuter Turbo-Besuch).
+    //  - Ist grix.js noch nicht geladen (erster Turbo-Besuch), ruft grix.js
+    //    grixBoot() am Dateiende selbst auf.
+    // grixBoot() verbraucht die Konfiguration, ein doppelter Start ist so ausgeschlossen.
+    // ------------------------------------------------------------------
+
+    window.grixBoot = function() {
+
+        // bei normalem Seitenaufruf auf das fertige DOM warten
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', window.grixBoot, { once: true });
+            return;
+        }
+
+        var obPage = window.grixPageConfig;
+
+        // nur auf einer Grix-Seite mit (noch nicht verbrauchter) Konfiguration starten
+        if (!obPage || !document.querySelector('.grix')) return;
+        window.grixPageConfig = null;
+
+        // Reste eines vorherigen Grix-Besuchs entfernen
+        cleanup();
+
+        // create a GrixLightbox instance
+        var grixLightbox = new GrixLightbox();
+        grixLightbox.bindEvents();
+
+        // start from scratch if the JSON string is empty
+        var stData = obPage.data;
+        if (stData == '') {
+            var obRow = new GrixRow();
+            var obCol = new GrixCol();
+            obCol.setDefault();
+            obRow.addCol(obCol);
+            stData = "[" + JSON.stringify(obRow) + "]";
+        }
+
+        // fehlende Eigenschaften ergänzen (repariert auch früher gespeicherte Daten)
+        var obData = normalizeGrixData(JSON.parse(stData));
+
+        // assembling the configuration object
+        var obCfg = {
+            articleId: obPage.articleId,
+            data: obData,
+            CEsUsed: obPage.CEsUsed,
+            grixLightbox: grixLightbox,
+            requTok: obPage.requTok,
+            lang: obPage.lang || {}
+        };
+
+        // create a Grix instance
+        var grix = new Grix(obCfg);
+        grix.init();
+
+        initFixedMenu();
+    };
+
+
+    // Ergänzt fehlende Eigenschaften von Zeilen, Spalten und Inhaltselementen.
+    // Früher wurde die erste Spalte eines leeren Grids ohne setDefault() angelegt;
+    // solche Spalten ohne width/offset/push/pull/classes stecken evtl. noch in
+    // gespeicherten Artikeln und führen sonst zu Fehlern beim Anklicken.
+    function normalizeGrixData(arElements) {
+        if (!Array.isArray(arElements)) return [];
+
+        var arDev = GRIX_DEVICES;
+
+        function fillDevices(obEl, prop, obDefault) {
+            if (!obEl[prop] || typeof obEl[prop] != 'object' || Array.isArray(obEl[prop])) obEl[prop] = {};
+            for (var i = 0; i < arDev.length; i++) {
+                if (obEl[prop][arDev[i]] === undefined) obEl[prop][arDev[i]] = obDefault[arDev[i]];
+            }
+        }
+
+        var obEmpty = { xs: '', sm: '', md: '', lg: '', xl: '', xxl: '' };
+
+        function normalize(obEl) {
+            if (!obEl || typeof obEl != 'object') return obEl;
+
+            fillDevices(obEl, 'margin', obEmpty);
+            for (var d = 0; d < arDev.length; d++) {
+                obEl.margin[arDev[d]] = grixMbValue(obEl.margin[arDev[d]]);
+            }
+
+            // classes muss ein Array sein (Lightbox und drawGrix arbeiten damit)
+            if (!Array.isArray(obEl.classes)) {
+                obEl.classes = typeof obEl.classes == 'string' ? obEl.classes.split(' ').filter(Boolean) : [];
+            }
+
+            if (obEl.type == 'row') {
+                // neue Geräte (xl, xxl) ohne eigenen Wert: erben vom kleineren Gerät
+                fillDevices(obEl, 'unitsConf', { xs: '12', sm: '12', md: '12', lg: '12', xl: '', xxl: '' });
+            }
+
+            if (obEl.type == 'col') {
+                fillDevices(obEl, 'width', { xs: '12', sm: '', md: '', lg: '', xl: '', xxl: '' });
+                fillDevices(obEl, 'offset', obEmpty);
+                fillDevices(obEl, 'order', obEmpty);
+                // push/pull (Bootstrap 3) werden von der Datenbank-Umstellung in eine
+                // Reihenfolge umgerechnet und bleiben bis dahin unverändert erhalten
+            }
+
+            if (obEl.type == 'row' || obEl.type == 'col') {
+                if (!Array.isArray(obEl.elements)) obEl.elements = [];
+                normalizeList(obEl.elements);
+            }
+
+            return obEl;
+        }
+
+        // Reparatur: Durch einen Fehler beim „Inhaltselement danach einfügen“ konnten
+        // Inhaltselemente IN einem anderen Inhaltselement landen (unsichtbar). Solche
+        // Elemente werden wieder direkt hinter ihr Inhaltselement geholt.
+        function normalizeList(arList) {
+            for (var i = 0; i < arList.length; i++) {
+                var obEl = arList[i];
+                if (obEl && obEl.type == 'ce' && obEl.elements !== undefined) {
+                    var arNested = Array.isArray(obEl.elements) ? obEl.elements : [];
+                    delete obEl.elements;
+                    Array.prototype.splice.apply(arList, [i + 1, 0].concat(arNested));
+                }
+                normalize(obEl);
+            }
+        }
+
+        normalizeList(arElements);
+        return arElements;
+    }
+
+
+    // fix the Grix menu at the top when scrolling
+    function initFixedMenu() {
+        var $grixMenu = $('.grix_menu');
+        if (!$grixMenu.length) return;
+
+        var nrGxMnSwitch = $grixMenu.offset().top;
+        var nrGxMnLeft = $grixMenu.offset().left;
+        var nrGxMnWidth = $grixMenu.outerWidth();
+
+        $(window).off('scroll.grix').on('scroll.grix', function() {
+            var st = $(window).scrollTop();
+            if (st > nrGxMnSwitch) {
+                $grixMenu.addClass('fixed');
+                $grixMenu.css({
+                    left: nrGxMnLeft,
+                    width: nrGxMnWidth
+                });
+            } else {
+                $grixMenu.removeClass('fixed');
+                $grixMenu.removeAttr('style');
+            }
+        });
+    }
+
+
+    // globale Handler (document/window) entfernen, damit z.B. die Grix-Tastenkürzel
+    // nach dem Verlassen der Grix-Ansicht nicht auf anderen Backend-Seiten weiterlaufen
+    function cleanup() {
+        $(document).off('.grix');
+        $(window).off('.grix');
+    }
+
+    // bevor Turbo eine neue Seite rendert, aufräumen
+    document.addEventListener('turbo:before-render', cleanup);
+
+    // erster Turbo-Besuch: das Template-Skript lief schon, bevor grix.js geladen war
+    window.grixBoot();
 
 
 })(jQuery);

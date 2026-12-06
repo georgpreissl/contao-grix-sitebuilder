@@ -3,7 +3,11 @@
 ?>
 <div class="grix">
 	<div class="grix__header">
-		<h1 class="grix__location">Den Artikel '<span class="grix__location-item"><?= $this->articleTitle ?></span>' der Seite '<span class="grix__location-item"><?= $this->articleTitle ?></span>' mit Grix bearbeiten</h1>
+		<h1 class="grix__location"><?= sprintf(
+			htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['locationHeadline'], ENT_QUOTES, 'UTF-8'),
+			'<span class="grix__location-item">' . htmlspecialchars((string) $this->articleTitle, ENT_QUOTES, 'UTF-8', false) . '</span>',
+			'<span class="grix__location-item">' . htmlspecialchars((string) $this->pageTitle, ENT_QUOTES, 'UTF-8', false) . '</span>'
+		) ?></h1>
 		<div id="tl_buttons">
 			<a href="<?= $this->referer ?>" class="header_back" title="<?= $this->backBTTitle ?>"><?= $this->button ?></a>
 		</div> 
@@ -32,14 +36,20 @@
 				<button type="button" class="grix_button grix_device grix_device_xs" data-device="xs" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceInfoXs'] ?>">
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/device-icons/dev_small-mobile.svg"); ?>
 				</button>
-				<button type="button" class="grix_button grix_device grix_device_sm" data-device="sm" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceInfoSm'] ?>" >
+				<button type="button" class="grix_button grix_device grix_device_sm" data-device="sm" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceInfoSm'] ?>">
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/device-icons/dev_mobile.svg"); ?>
 				</button>
-				<button type="button" class="grix_button grix_device grix_device_md" data-device="md" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceInfoMd'] ?>" >
+				<button type="button" class="grix_button grix_device grix_device_md" data-device="md" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceInfoMd'] ?>">
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/device-icons/dev_tablet.svg"); ?>
 				</button>
-				<button type="button" class="grix_button grix_device grix_device_lg active" data-device="lg" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceInfoLg'] ?>" >
+				<button type="button" class="grix_button grix_device grix_device_lg active" data-device="lg" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceInfoLg'] ?>">
+					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/device-icons/dev_laptop.svg"); ?>
+				</button>
+				<button type="button" class="grix_button grix_device grix_device_xl" data-device="xl" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceInfoXl'] ?>">
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/device-icons/dev_desktop.svg"); ?>
+				</button>
+				<button type="button" class="grix_button grix_device grix_device_xxl" data-device="xxl" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceInfoXxl'] ?>">
+					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/device-icons/dev_wide.svg"); ?>
 				</button>
 				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['deviceChange'] ?>" class="grix_button grix_device_switch grix_device_switch_next" data-direction="next">
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/device_switch_next.svg"); ?>
@@ -48,84 +58,56 @@
 			<div class="buttons_label"><?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_devices'] ?></div>
 		</div>
 
-		<div class="button_wrap button_width_wrap">
+		<div class="button_wrap button_width_wrap button_wrap--stepper">
 			<div class="buttons">
 				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_width_minus'] ?>" class="grix_button grix_bt grix_bt_width grix_bt_width_minus" data-prop="width" data-dir="minus" >
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_minus.svg"); ?>
 				</button>
+				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_width_remove'] ?>" class="grix_value grix_bt" data-prop="width" data-dir="remove"><span class="info info_width"></span></button>
 				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_width_plus'] ?>" class="grix_button grix_bt grix_bt_width grix_bt_width_plus" data-prop="width" data-dir="plus" >
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_plus.svg"); ?>
 				</button>
 			</div>
-			<div class="buttons_label">
-				<a href="#" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_width_remove'] ?>" class="grix_bt" data-prop="width" data-dir="remove">
-					<?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_width'] ?> <span class="info info_width"></span>
-				</a>
-			</div>
+			<div class="buttons_label"><?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_width'] ?></div>
 		</div>
 
-		<div class="button_wrap button_offset_wrap">
-			<div class="buttons buttons_two">
+		<div class="button_wrap button_offset_wrap button_wrap--stepper">
+			<div class="buttons">
 				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_offset_minus'] ?>" class="grix_button grix_bt grix_bt_offset" data-prop="offset" data-dir="minus" >
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_minus.svg"); ?>
 				</button>
+				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_offset_remove'] ?>" class="grix_value grix_bt" data-prop="offset" data-dir="remove"><span class="info info_offset"></span></button>
 				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_offset_plus'] ?>" class="grix_button grix_bt grix_bt_offset" data-prop="offset" data-dir="plus" >
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_plus.svg"); ?>
 				</button>
 			</div>
-			<div class="buttons_label">
-				<a href="#" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_offset_remove'] ?>" class="grix_bt" data-prop="offset" data-dir="remove">
-					<?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_offset'] ?> <span class="info info_offset"></span>
-				</a>
-			</div>
+			<div class="buttons_label"><?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_offset'] ?></div>
 		</div>
 
-		<div class="button_wrap button_push_wrap">
+		<div class="button_wrap button_order_wrap button_wrap--stepper">
 			<div class="buttons">
-				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_push_minus'] ?>" class="grix_button grix_bt grix_bt_push" data-prop="push" data-dir="minus" >
+				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_order_minus'] ?>" class="grix_button grix_bt grix_bt_order grix_bt_order_minus" data-prop="order" data-dir="minus" >
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_minus.svg"); ?>
 				</button>
-				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_push_plus'] ?>" class="grix_button grix_bt grix_bt_push" data-prop="push" data-dir="plus" >
+				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_order_remove'] ?>" class="grix_value grix_bt" data-prop="order" data-dir="remove"><span class="info info_order"></span></button>
+				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_order_plus'] ?>" class="grix_button grix_bt grix_bt_order grix_bt_order_plus" data-prop="order" data-dir="plus" >
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_plus.svg"); ?>
 				</button>
 			</div>
-			<div class="buttons_label">
-				<a href="#" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_push_remove'] ?>" class="grix_bt" data-prop="push" data-dir="remove">
-					<?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_push'] ?> <span class="info info_push"></span>
-				</a>
-			</div>
+			<div class="buttons_label"><?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_order'] ?></div>
 		</div>
 
-		<div class="button_wrap button_pull_wrap ">
-			<div class="buttons">
-				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_pull_minus'] ?>" class="grix_button grix_bt grix_bt_pull" data-prop="pull" data-dir="minus" >
-					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_minus.svg"); ?>
-				</button>
-				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_pull_plus'] ?>" class="grix_button grix_bt grix_bt_pull" data-prop="pull" data-dir="plus" >
-					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_plus.svg"); ?>
-				</button>
-			</div>
-			<div class="buttons_label">
-				<a href="#" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_pull_remove'] ?>" class="grix_bt" data-prop="pull" data-dir="remove">
-					<?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_pull'] ?> <span class="info info_pull"></span>
-				</a>
-			</div>
-		</div>
-
-		<div class="button_wrap button_margin_wrap ">
+		<div class="button_wrap button_margin_wrap button_wrap--stepper">
 			<div class="buttons">
 				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_margin_minus'] ?>" class="grix_button grix_bt grix_bt_margin grix_bt_margin_minus" data-prop="margin" data-dir="minus" >
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_minus.svg"); ?>
 				</button>
+				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_margin_remove'] ?>" class="grix_value grix_bt" data-prop="margin" data-dir="remove"><span class="info info_margin"></span></button>
 				<button type="button" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_margin_plus'] ?>" class="grix_button grix_bt grix_bt_margin grix_bt_margin_plus" data-prop="margin" data-dir="plus" >
 					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/bt_plus.svg"); ?>
 				</button>
 			</div>
-			<div class="buttons_label">
-				<a href="#" title="<?= $GLOBALS['TL_LANG']['tl_grix']['bt_margin_remove'] ?>" class="grix_bt" data-prop="margin" data-dir="remove">
-					<?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_margin'] ?> <span class="info info_margin"></span>
-				</a>
-			</div>
+			<div class="buttons_label"><?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_margin'] ?></div>
 				
 		</div>
 
@@ -144,6 +126,18 @@
 			<div class="buttons_label"><?= $GLOBALS['TL_LANG']['tl_grix']['bt_label_deselect'] ?></div>
 		</div>
 
+		<div class="button_wrap button_templates_wrap">
+			<div class="buttons">
+				<button type="button" class="grix_button grix_tpl_save" title="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['bt_tplSave'], ENT_QUOTES, 'UTF-8') ?>">
+					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/template_save.svg"); ?>
+				</button>
+				<button type="button" class="grix_button grix_tpl_insert" title="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['bt_tplInsert'], ENT_QUOTES, 'UTF-8') ?>">
+					<?php echo file_get_contents("bundles/georgpreisslcontaogrix/img/ui-icons/template_insert.svg"); ?>
+				</button>
+			</div>
+			<div class="buttons_label"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['bt_label_templates'], ENT_QUOTES, 'UTF-8') ?></div>
+		</div>
+
 	</div>
 
 	<div class="grix_grid">
@@ -154,15 +148,15 @@
 		<input type="hidden" name="FORM_SUBMIT" value="tl_grix">
 		<input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
 		<input type="hidden" name="articleId" value="<?= $this->id ?>">
-		<input type="hidden" name="CEsUsed" value="<?= $this->CEsUsed ?>">
+		<input type="hidden" name="CEsUsed" value="<?= htmlspecialchars((string) $this->CEsUsed, ENT_QUOTES, 'UTF-8') ?>">
 
 	 	<div class="grix_input_wrap">
-			<textarea class="grix_input" name="grixJs" id="ctrl_grixJson" ><?= $this->data ?></textarea>
+			<textarea class="grix_input" name="grixJs" id="ctrl_grixJson" ><?= htmlspecialchars((string) $this->data, ENT_QUOTES, 'UTF-8') ?></textarea>
 			<label for="textarea" >grixJs</label>
 	 	</div>
 
 		<div class="grix_input_wrap">
-	 		<textarea class="grix_input" name="grixHtmlFrontend" id="ctrl_grixHtmlFrontend" ><?= $this->grixHtmlFrontend ?></textarea>
+	 		<textarea class="grix_input" name="grixHtmlFrontend" id="ctrl_grixHtmlFrontend" ><?= htmlspecialchars((string) $this->grixHtmlFrontend, ENT_QUOTES, 'UTF-8') ?></textarea>
 			<label for="textarea" >grixHtmlFrontend</label>
 		</div>
 
@@ -177,7 +171,7 @@
 
 	<ul class="grix_celist">
 		<?php foreach ($this->ces as $arrCE) : ?>
-			<li class='grix_ce' id='grixce_<?= $arrCE["id"] ?>' data-ceid='<?= $arrCE["id"] ?>' >
+			<li class='grix_ce' id='grixce_<?= $arrCE["id"] ?>' data-ceid='<?= $arrCE["id"] ?>' data-label="<?= htmlspecialchars($arrCE['label'] ?? $arrCE['type'], ENT_QUOTES, 'UTF-8') ?>" >
 				<?= $arrCE["html"] ?>
 			</li>
 		<?php endforeach; ?>
@@ -215,56 +209,45 @@
 				?>
 				<?php if(!empty($this->classes)) : ?>
 					<div class="grix_lb_section grix_lb_classes">
-						<h1 class="ghl" ><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseClasses'] ?></h1>
-						<ul class="grix__lb-css-list" >
+						<h1 class="ghl" id="grix_lb_classes_hl"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseClasses'] ?></h1>
+						<p class="grix_lb_hint"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseClassesHint'] ?></p>
+						<ul class="grix__lb-css-list" role="group" aria-labelledby="grix_lb_classes_hl">
 							<?php foreach ($this->classes as $arrClass) : ?>
-								<li data-alias='<?= $arrClass["alias"] ?>' title='<?= $arrClass["description"] ?>' class="grix_lb_class"><?= $arrClass["name"] ?></li>
-							<?php endforeach; ?>				
+								<li data-alias="<?= htmlspecialchars((string) $arrClass['alias'], ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars((string) $arrClass['description'], ENT_QUOTES, 'UTF-8') ?>" class="grix_lb_class" role="checkbox" aria-checked="false" tabindex="0">
+									<span class="grix_lb_class__box" aria-hidden="true"></span>
+									<span class="grix_lb_class__name"><?= htmlspecialchars((string) $arrClass['name'], ENT_QUOTES, 'UTF-8') ?></span>
+								</li>
+							<?php endforeach; ?>
 						</ul>
+						<p class="grix_lb_count" aria-live="polite" data-items=".grix_lb_class" data-one="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbClassesCountOne'], ENT_QUOTES, 'UTF-8') ?>" data-many="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbClassesCountMany'], ENT_QUOTES, 'UTF-8') ?>"></p>
 					</div>
 				<?php endif; ?>
 
 				<div class="grix_lb_section grix_lb_bootstrap">
 					<h1 class="ghl" ><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseConfig'] ?></h1>
+					<p class="grix_lb_hint"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseConfigHint'] ?></p>
 					<div class="grix_lb_unitsconf_wrap">
+						<?php
+						$colmenu = file_get_contents("bundles/georgpreisslcontaogrix/html/colmenu.html");
+						$devices = array();
+						foreach (array('xs' => '', 'sm' => '576px', 'md' => '768px', 'lg' => '992px', 'xl' => '1200px', 'xxl' => '1400px') as $dev => $px)
+						{
+							$devices[$dev] = htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['device' . ucfirst($dev)], ENT_QUOTES, 'UTF-8') . ($px ? ' <em>' . $px . '</em>' : '');
+						}
+						$placeholder = htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCustomConfig'], ENT_QUOTES, 'UTF-8');
+						?>
+						<?php foreach ($devices as $dev => $label) : ?>
 						<div class="conf">
-							<h2 class="ghl" >Base</h2>
-							<?php 
-							$output = file_get_contents("bundles/georgpreisslcontaogrix/html/colmenu.html");
-							$output = str_replace('data-device="lg"', 'data-device="xs"', $output);
-							echo $output;
-							?>
+							<h2 class="ghl" id="grix_lb_dev_<?= $dev ?>"><?= $label ?></h2>
+							<?= str_replace(array('data-device="lg"', 'grix_lb_dev_lg', '%PLACEHOLDER%'), array('data-device="'.$dev.'"', 'grix_lb_dev_'.$dev, $placeholder), $colmenu) ?>
 						</div>
-						<div class="conf">
-							<h2 class="ghl" >Mobile <em>768px</em></h2>
-							<?php 
-							$output = file_get_contents("bundles/georgpreisslcontaogrix/html/colmenu.html");
-							$output = str_replace('data-device="lg"', 'data-device="sm"', $output);
-							echo $output;
-							?>					</div>
-						<div class="conf">
-							<h2 class="ghl" >Tablet <em>992px</em></h2>
-							<?php 
-							$output = file_get_contents("bundles/georgpreisslcontaogrix/html/colmenu.html");
-							$output = str_replace('data-device="lg"', 'data-device="md"', $output);
-							echo $output;
-							?>
-						</div>
-						<div class="conf">
-							<h2 class="ghl" >Desktop <em>1200px</em></h2>
-							<?php 
-							$output = file_get_contents("bundles/georgpreisslcontaogrix/html/colmenu.html");
-							echo $output;
-							?>
-						</div>
-					</div>
-					<div class="grix_lb_info">
-						<p><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseConfigInfo'] ?></p>
+						<?php endforeach; ?>
 					</div>
 				</div>
 
 				<div class="grix_lb_section grix_lb_overview">
-					<h1 class="ghl" ><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseCE'] ?></h1>
+					<h1 class="ghl" id="grix_lb_ces_hl"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseCE'] ?></h1>
+					<p class="grix_lb_hint"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseCEHint'] ?></p>
 
 					<?php if(1 == 0) : ?>
 						<?php if(!empty($this->allArticles)) : ?>
@@ -284,19 +267,21 @@
 					<?php endif; ?>
 
 					<div class="grix__lb-section grix-lb-section-ce">
-						<ul class="grix__lb-ce-list" >
+						<ul class="grix__lb-ce-list" role="group" aria-labelledby="grix_lb_ces_hl">
 							<?php foreach ($this->ces as $arrCE) : ?>
-								<li class='grix__lb-ce' data-ceid='<?= $arrCE["id"] ?>' >
-									<div class="grix__lb-ce-header" >
-										<span class="grix__lb-ce-type" ><?= $arrCE['type'] ?></span>
-										<span class="grix__lb-ce-id" >ID <?= $arrCE["id"] ?></span>
+								<li class="grix__lb-ce" data-ceid="<?= (int) $arrCE['id'] ?>" role="checkbox" aria-checked="false" tabindex="0" aria-label="<?= htmlspecialchars($arrCE['label'] ?? $arrCE['type'], ENT_QUOTES, 'UTF-8') ?>, ID <?= (int) $arrCE['id'] ?>">
+									<div class="grix__lb-ce-header" title="<?= htmlspecialchars(($arrCE['label'] ?? $arrCE['type']) . (($arrCE['label'] ?? $arrCE['type']) !== $arrCE['type'] ? ' (' . $arrCE['type'] . ')' : '') . ' · ID ' . (int) $arrCE['id'], ENT_QUOTES, 'UTF-8') ?>">
+										<span class="grix__lb-ce-type" ><span class="grix_lb_class__box" aria-hidden="true"></span><span class="grix__lb-ce-type-name"><?= htmlspecialchars($arrCE['label'] ?? $arrCE['type'], ENT_QUOTES, 'UTF-8') ?></span></span>
+										<span class="grix__lb-ce-id" >ID <?= (int) $arrCE['id'] ?></span>
 									</div>
 									<div class="grix__lb-ce-content" id='grixce_<?= $arrCE["id"] ?>' >
 										<?= $arrCE["html"] ?>
 									</div>
+									<span class="grix__lb-ce-used"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCEUsed'], ENT_QUOTES, 'UTF-8') ?></span>
 								</li>
-							<?php endforeach; ?>				
+							<?php endforeach; ?>
 						</ul>
+						<p class="grix_lb_count" aria-live="polite" data-items=".grix__lb-ce" data-one="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCEsCountOne'], ENT_QUOTES, 'UTF-8') ?>" data-many="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCEsCountMany'], ENT_QUOTES, 'UTF-8') ?>"></p>
 					</div>
 					
 				</div>
@@ -306,81 +291,74 @@
 
 
 			<div class="grix_lb_footer">
-				<a title="Anwenden" id="grix_lb_apply" class="button primary">Anwenden</a>
+				<a title="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbApply'], ENT_QUOTES, 'UTF-8') ?>" id="grix_lb_apply" class="button primary"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbApply'], ENT_QUOTES, 'UTF-8') ?></a>
 				<a title="<?= $GLOBALS['TL_LANG']['tl_grix']['lbCancel'] ?>" class="button grix_lb_cancel"><?= $GLOBALS['TL_LANG']['tl_grix']['lbCancel'] ?></a>
 			</div>
 		</div>
 	</div>
 
 
-	<script type="text/javascript">
+	<!-- Dialog: aktuelles Raster als Template speichern -->
+	<dialog class="grix_dialog" id="grix_tpl_save_dialog" aria-labelledby="grix_tpl_save_hl">
+		<form method="dialog" class="grix_dialog__form">
+			<h2 id="grix_tpl_save_hl"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplSaveHeadline'], ENT_QUOTES, 'UTF-8') ?></h2>
+			<p class="grix_dialog__hint"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplSaveHint'], ENT_QUOTES, 'UTF-8') ?></p>
+			<label for="grix_tpl_title"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplTitle'], ENT_QUOTES, 'UTF-8') ?></label>
+			<input type="text" id="grix_tpl_title" name="title" class="tl_text" maxlength="255" required>
+			<label for="grix_tpl_description"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplDescription'], ENT_QUOTES, 'UTF-8') ?></label>
+			<textarea id="grix_tpl_description" name="description" class="tl_textarea" rows="3"></textarea>
+			<p class="grix_dialog__status" aria-live="polite"></p>
+			<div class="grix_dialog__buttons">
+				<button type="submit" class="tl_submit grix_dialog__confirm"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplSave'], ENT_QUOTES, 'UTF-8') ?></button>
+				<button type="button" class="tl_submit grix_dialog__cancel"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCancel'], ENT_QUOTES, 'UTF-8') ?></button>
+			</div>
+		</form>
+	</dialog>
 
-	(function($){
-		$(document).ready(function(){
+	<!-- Dialog: gespeichertes Template einfügen -->
+	<dialog class="grix_dialog" id="grix_tpl_insert_dialog" aria-labelledby="grix_tpl_insert_hl">
+		<form method="dialog" class="grix_dialog__form">
+			<h2 id="grix_tpl_insert_hl"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplInsertHeadline'], ENT_QUOTES, 'UTF-8') ?></h2>
+			<div class="grix_tpl_list" role="radiogroup" aria-labelledby="grix_tpl_insert_hl"></div>
+			<fieldset class="grix_tpl_mode">
+				<legend><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplMode'], ENT_QUOTES, 'UTF-8') ?></legend>
+				<label><input type="radio" name="mode" value="append" checked> <?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplModeAppend'], ENT_QUOTES, 'UTF-8') ?></label>
+				<label><input type="radio" name="mode" value="replace"> <?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplModeReplace'], ENT_QUOTES, 'UTF-8') ?></label>
+				<p class="grix_dialog__hint"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplReplaceHint'], ENT_QUOTES, 'UTF-8') ?></p>
+			</fieldset>
+			<p class="grix_dialog__status" aria-live="polite"></p>
+			<div class="grix_dialog__buttons">
+				<button type="submit" class="tl_submit grix_dialog__confirm"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['tplInsert'], ENT_QUOTES, 'UTF-8') ?></button>
+				<button type="button" class="tl_submit grix_dialog__cancel"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCancel'], ENT_QUOTES, 'UTF-8') ?></button>
+			</div>
+		</form>
+	</dialog>
 
-			// create a GrixLightbox instance
-			var grixLightbox = new GrixLightbox();
-			grixLightbox.bindEvents();
+	<?php
+	// Texte für grix.js aus tl_grix.xlf (Schlüssel js_* und Gerätenamen device*)
+	$grixJsLang = array();
+	foreach (($GLOBALS['TL_LANG']['tl_grix'] ?? array()) as $key => $value) {
+		if (\is_string($value) && (str_starts_with($key, 'js_') || str_starts_with($key, 'device'))) {
+			$grixJsLang[$key] = $value;
+		}
+	}
+	?>
+	<script>
+		// Konfiguration für Grix – gestartet wird in grix.js (window.grixBoot),
+		// damit es auch bei Turbo-Navigation unabhängig von der Ladereihenfolge klappt.
+		// Hier bewusst kein jQuery: das ist beim ersten Turbo-Besuch evtl. noch nicht geladen.
+		window.grixPageConfig = {
+			articleId : <?= (int) $this->id ?>,
+			// als sicheres JS-String-Literal ausgeben (kein Ausbrechen aus String oder <script>)
+			data : <?= json_encode((string) $this->data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+			CEsUsed : <?= json_encode(json_decode((string) $this->CEsUsed, true) ?: [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+			requTok : '<?= $this->requestToken ?>',
+			lang : <?= json_encode($grixJsLang, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+		};
 
-			// convert the JSON string into a JavaScript variable
-			var stData = '<?= $this->data ?>';
-
-			// start from scratch if the JSON string is empty
-			if (stData == '') {
-				var obRow = new GrixRow();
-				obRow.addCol(new GrixCol());
-				stData = "["+JSON.stringify(obRow)+"]";			
-			};
-			
-			// parse the JSON string into a JavaScript object
-			var obData = JSON.parse(stData);
-
-			// assembling the configuration object
-			var obCfg = {
-				articleId : <?= $this->id ?> ,
-				data : obData,
-				CEsUsed : <?= $this->CEsUsed ?>,
-				grixLightbox : grixLightbox,
-				requTok : '<?= $this->requestToken ?>'
-			}
-
-			// create a Grix instance
-			var grix = new Grix(obCfg);
-			grix.init();
-			
-
-
-
-			// fix the Grix menu at the top when scrolling
-
-			$grixMenu = $('.grix_menu');
-			var nrGxMnTop = $grixMenu.offset().top;
-			var nrGxMnSwitch = nrGxMnTop;
-			var nrGxMnLeft = $grixMenu.offset().left;
-			var nrGxMnWidth = $grixMenu.outerWidth();
-
-			window.addEvent('scroll', function(){
-				var st = $(window).scrollTop();
-			    if(st > nrGxMnSwitch){
-					$grixMenu.addClass('fixed');
-					$grixMenu.css({
-						left: nrGxMnLeft,
-						width: nrGxMnWidth
-					})
-				} else {
-					$grixMenu.removeClass('fixed');
-					$grixMenu.removeAttr('style')
-					
-				}
-			});
-
-
-		});
-	})(jQuery);
-
-
-
-
+		if (typeof window.grixBoot === 'function') {
+			window.grixBoot();
+		}
 	</script>
 
 

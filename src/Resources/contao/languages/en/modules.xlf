@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/en/modules.php" source-language="en">
+    <body>
+      <trans-unit id="MOD.grixCss.0">
+        <source>Grix CSS</source>
+      </trans-unit>
+      <trans-unit id="MOD.grixCss.1">
+        <source>Define CSS classes that can be selected in Grix</source>
+      </trans-unit>
+      <trans-unit id="MOD.grixbe.0">
+        <source>Grix</source>
+      </trans-unit>
+      <trans-unit id="MOD.grixbe.1">
+        <source>Edit articles in a grid</source>
+      </trans-unit>
+      <trans-unit id="MOD.grix">
+        <source>Grix</source>
+      </trans-unit>
+      <trans-unit id="MOD.grixTemplates.0">
+        <source>Templates</source>
+      </trans-unit>
+      <trans-unit id="MOD.grixTemplates.1">
+        <source>Saved grid layouts that can be inserted in Grix</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

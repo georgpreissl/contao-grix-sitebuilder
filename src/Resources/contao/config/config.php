@@ -12,22 +12,42 @@
 
 
 /**
- * Backend module
+ * Backend modules: eigener Bereich „Grix“ direkt nach „Layout“
  */
-$GLOBALS['BE_MOD']['design']['grixbe'] = array
+$arrGrixModules = array
 (
-	'callback'        => 'GeorgPreissl\ContaoGrixBundle\Classes\GrixBe',
-	'hideInNavigation' 		  => true
-	// 'tables' 		  => array('tl_article'),
-	// 'icon'            => 'bundles/georgpreisslcontaogrix/img/icon.svg'
+	// Grix-Editor (wird über das Raster-Icon in der Artikelliste geöffnet)
+	'grixbe' => array
+	(
+		'callback'         => 'GeorgPreissl\ContaoGrixBundle\Classes\GrixBe',
+		'hideInNavigation' => true
+	),
+	'grixTemplates' => array
+	(
+		'tables'           => array('tl_grix_template')
+	),
+	'grixCss' => array
+	(
+		'tables'           => array('tl_grix_css')
+	)
 );
 
-$GLOBALS['BE_MOD']['design']['grixCss'] = array
-(
-	'tables'          => array('tl_grix_css'),
-	'icon'            => 'bundles/georgpreisslcontaogrix/img/icon.svg'
-);
+$intGrixPos = array_search('design', array_keys($GLOBALS['BE_MOD']), true);
+\Contao\ArrayUtil::arrayInsert($GLOBALS['BE_MOD'], $intGrixPos === false ? \count($GLOBALS['BE_MOD']) : $intGrixPos + 1, array('grix' => $arrGrixModules));
+unset($arrGrixModules, $intGrixPos);
 
+
+/**
+ * Icon des Bereichs „Grix“ in der Backend-Navigation (nur im Backend laden)
+ */
+$objGrixRequest = \Contao\System::getContainer()->get('request_stack')->getCurrentRequest();
+
+if ($objGrixRequest !== null && \Contao\System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest($objGrixRequest))
+{
+	$GLOBALS['TL_CSS'][] = 'bundles/georgpreisslcontaogrix/css/grix_navigation.css|static';
+}
+
+unset($objGrixRequest);
 
 
 $GLOBALS['TL_MODELS']['tl_grix_css'] = '\\GeorgPreissl\\ContaoGrixBundle\\Models\\GrixCssModel';

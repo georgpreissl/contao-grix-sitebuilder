@@ -1,9 +1,9 @@
 #main {
-	background: white;
+/* 	background: var(--content-bg); */
 	
 }
 #main .content {
-	background: white;
+	background: var(--content-bg);
 	border: none;
 	margin: 0;
 }
@@ -34,6 +34,23 @@
 	--gray-middle: #cfcfd3;
 	--gray-dark: #c3c3c3;
 	--gray-darkest: #787878;
+	--grix-bg: #fff;
+	--grix-ce-bg: #fff;
+	--grix-text: #222;
+	--grix-text-muted: #717171;
+	--grix-icon: #848484;
+	--grix-btn-hover: #fff;
+	--grix-shade: rgba(0,0,0,.2);
+	--grix-shade-light: rgba(0,0,0,.1);
+	--grix-border-strong: rgba(0,0,0,.3);
+	--grix-button-bg: #eee;
+	--grix-button-hover: #ddd;
+	--grix-button-border: #bbb;
+	--grix-button-text: #333;
+	--grix-input-border: #ccc;
+	--grix-drop-hover: #c9dea9;
+	--grix-json-key: #2B2B2B;
+	--grix-json-number: blue;
 	--padding-module: 1.2rem;
 	--gap-columns-horizontal: clamp(.3rem,1vw,.6rem);
 	
@@ -55,7 +72,7 @@
 
 .grix__location {
 	font-size: .95rem;
-	color: #222;
+	color: var(--grix-text);
 	font-weight: 400;
 	
 }
@@ -88,10 +105,10 @@
 	line-height: 115%;
 }
 .grix_beautyfied .key {
-	color: #2B2B2B;
+	color: var(--grix-json-key);
 }
 .grix_beautyfied .number {
-	color: blue;
+	color: var(--grix-json-number);
 }
 .grix_beautyfied .string {
 	color: #DE1EAB;
@@ -102,7 +119,7 @@
 	left: 0;
 	width: 100%;
 	height: 100%;
-	background-color: white;
+	background-color: var(--grix-bg);
 	padding: 2rem;
 	margin: 0rem;
 	
@@ -116,7 +133,7 @@
 	/* justify-content: center; */
 	/* margin-bottom: 0.7rem; */
 	padding-top: 0.8rem;
-	background-color: white;
+	background-color: var(--grix-bg);
 	border-bottom: 1px solid var(--gray-middle);
 	/* box-shadow: #EAEAEA 0px 2px 5px 0px; */
 	padding-bottom: var(--padding-module);
@@ -160,8 +177,7 @@
 }
 .button_width_wrap,
 .button_offset_wrap,
-.button_push_wrap,
-.button_pull_wrap,
+.button_order_wrap,
 .button_margin_wrap,
 .button_duplicate_wrap,
 .button_deselect_wrap {
@@ -182,9 +198,9 @@
  */
 .act_col .button_width_wrap,
 .act_col .button_offset_wrap,
-.act_col .button_push_wrap,
-.act_col .button_pull_wrap,
+.act_col .button_order_wrap,
 .act_row .button_margin_wrap,
+.act_col .button_margin_wrap,
 .act_ce .button_margin_wrap,
 .act_row .button_duplicate_wrap,
 .act_col .button_duplicate_wrap,
@@ -197,8 +213,7 @@
 }
 .act_col .button_width_wrap button,
 .act_col .button_offset_wrap button,
-.act_col .button_push_wrap button,
-.act_col .button_pull_wrap button,
+.act_col .button_order_wrap button,
 .act_row .button_margin_wrap button,
 .act_col .button_margin_wrap button,
 .act_ce .button_margin_wrap button, 
@@ -250,7 +265,7 @@
 }
 .info {
 	font-weight: bold;
-	color: #717171;
+	color: var(--grix-text-muted);
 }
 .grix_button {
 	-webkit-transition: 0.3s;
@@ -384,12 +399,6 @@
 	transition: 0.3s;
 	
 }
-.grix_preview .grix_grid .r .r_content {
-	padding-bottom: .4rem;
-	border-bottom: 1px solid #dad9d9;
-	border-radius: 0 0 4px 4px;
-	border: none;
-}
 .grix_preview .grix_toggle_preview svg path,
 .grix_preview .grix_toggle_preview svg circle {
 	stroke: var(--color-highlight);
@@ -454,20 +463,21 @@
 	margin-left: auto;
 	margin-right: auto;
 }
+/* Breite des Rasters je Ausgabegerät (Body-Klassen sind kumulativ, die letzte gewinnt);
+   ab „lg“ nutzt das Raster die volle verfügbare Breite */
 .grix_xs .grix_grid {
-	width: 600px;
-	
+	width: 400px;
+	max-width: 100%;
 }
 .grix_sm .grix_grid {
-	width: 768px;
-	
+	width: 576px;
 }
 .grix_md .grix_grid {
-	width: 992px;
-	
+	width: 768px;
 }
-.grix_lg .grix_grid {
-	/* min-width: 1200px; */
+.grix_lg .grix_grid,
+.grix_xl .grix_grid,
+.grix_xxl .grix_grid {
 	width: auto;
 }
 .grix.loaded {
@@ -475,10 +485,6 @@
 	
 }
 
-.grix_preview .grix .ce_content {
-	max-height: none;
-	height: auto;
-}
 .grix img {
 	max-width: 100%;
 	height: auto;
@@ -507,7 +513,7 @@
 .hiddenGrix {
 	opacity: 0;
 }
-.grix_active * {
+.grix * {
 	-webkit-box-sizing: border-box;
 	-moz-box-sizing: border-box;
 	box-sizing: border-box;
@@ -544,9 +550,6 @@
 	justify-content: center;
 	/* background-color: #fafafa; */
 }
-.grix_preview .grix .menu {
-	display: none;
-}
 .grix .btn {
 	width: 1.8rem;
 	height: 2rem;
@@ -564,61 +567,61 @@
 	display: block;
 }
 .grix .btn:hover {
-	background-color: white;
+	background-color: var(--grix-btn-hover);
 }
 .grix .btn.ins_col {
-	background-image: url('../img/ui-icons/ins-col.svg');
+	--grix-btn-icon: url('../img/ui-icons/ins-col.svg');
 	
 }
 .grix .btn.add_row {
-	background-image: url('../img/ui-icons/add-row.svg');
+	--grix-btn-icon: url('../img/ui-icons/add-row.svg');
 	
 }
 .grix .btn.ins_row {
-	background-image: url('../img/ui-icons/ins-row.svg');
+	--grix-btn-icon: url('../img/ui-icons/ins-row.svg');
 	
 }
 .grix .btn.edi_ele {
-	background-image: url('../img/ui-icons/edit-element.svg');
+	--grix-btn-icon: url('../img/ui-icons/edit-element.svg');
 	
 }
 .grix .btn.ins_ele {
-	background-image: url('../img/ui-icons/add_ce.svg');
+	--grix-btn-icon: url('../img/ui-icons/add_ce.svg');
 	
 }
 .grix .btn.rem_ele, 
 .grix .btn.del_col { 
-	background-image: url('../img/ui-icons/delete.svg');
+	--grix-btn-icon: url('../img/ui-icons/delete.svg');
 	
 }
 .grix .btn.del_row, 
 .grix .btn.del_ele {
-	background-image: url('../img/ui-icons/delete.svg');
+	--grix-btn-icon: url('../img/ui-icons/delete.svg');
 	
 }
 .grix .btn.add_pic {
-	background-image: url('../img/ui-icons/ui-icon5.png');
+	--grix-btn-icon: url('../img/ui-icons/ui-icon5.png');
 	
 }
 .grix .btn.add_ce {
-	background-image: url('../img/ui-icons/add_ce.svg');
+	--grix-btn-icon: url('../img/ui-icons/add_ce.svg');
 	
 }
 .grix .btn.adj_col {
-	background-image: url('../img/ui-icons/settings.svg');
-/* 	background-image: url('../img/ui-icons/import.svg'); */
+	--grix-btn-icon: url('../img/ui-icons/settings.svg');
+/* 	--grix-btn-icon: url('../img/ui-icons/import.svg'); */
 	
 }
 .grix .btn.adj_row {
-	background-image: url('../img/ui-icons/settings.svg');
+	--grix-btn-icon: url('../img/ui-icons/settings.svg');
 	
 }
 .grix .btn.reorder[data-dir="up"] {
-	background-image: url('../img/ui-icons/reorder-up.svg');
+	--grix-btn-icon: url('../img/ui-icons/reorder-up.svg');
 	
 }
 .grix .btn.reorder[data-dir="down"] {
-	background-image: url('../img/ui-icons/reorder-down.svg');
+	--grix-btn-icon: url('../img/ui-icons/reorder-down.svg');
 	
 }
 .grix .single_row .btn.reorder,
@@ -632,8 +635,8 @@
 	display: none;
 	top: 0px;
 	left: 0px;
-	background-color: white;
-	border: 1px solid rgba(0,0,0,0.3);
+	background-color: var(--grix-bg);
+	border: 1px solid var(--grix-border-strong);
 }
 .grix .btn .h_menu a {
 	float: left;
@@ -643,7 +646,7 @@
 	display: block;
 }
 .grix .btn .h_menu a:hover {
-	background-color: rgba(0,0,0,0.1);
+	background-color: var(--grix-shade-light);
 	
 }
 .grix .r {
@@ -655,9 +658,6 @@
 	cursor: pointer;
 	padding-left: var(--gap-columns-horizontal);
 	padding-right: var(--gap-columns-horizontal);	
-}
-.grix_preview .grix .r {
-
 }
 .grix .grix_grid > .r:only-child > .r_menu > a.del_row, 
 .grix .grix_grid > .r:only-child > .r_menu > a.reorder {
@@ -678,8 +678,8 @@
 	background-size: contain;
 	border: 1px solid var(--gray-dark);
 	border-bottom: none;
-	margin-left: calc( var(--gap-columns-horizontal) * -1 );
-	margin-right: calc( var(--gap-columns-horizontal) * -1 );
+/* 	margin-left: calc( var(--gap-columns-horizontal) * -1 ); */
+/* 	margin-right: calc( var(--gap-columns-horizontal) * -1 ); */
 }
 .grix .r .r_menu {
 	background-color: var(--gray-lightest);
@@ -761,10 +761,6 @@
 	border: 1px solid var(--gray-middle);
 	cursor: pointer;	
 }
-.grix_preview .c {
-	border: none;
-	
-}
 .grix .c.active .c_inner {
 	/* background-color: var(--color-highlight-lighten); */
 	border-color: var(--color-highlight);
@@ -798,11 +794,6 @@
 	flex-direction: row;
 	width: 100%;
 	padding-bottom: 2.1rem;
-}
-.grix_preview .grix .c .c_content {
-	padding-bottom: .4rem;
-	min-height: 1rem;
-
 }
 .grix .c .c_menu {
 	background-color: var(--gray-light);
@@ -862,7 +853,8 @@
 }
 .grix .ce_content {
 	overflow: hidden;
-	background-color: white;
+	background-color: var(--grix-ce-bg);
+	color: var(--grix-text);
 	cursor: pointer;
 	-webkit-user-select: none;
 	-moz-user-select: none;
@@ -884,51 +876,6 @@
 	margin: -.5rem;
 	
 }
-.grix_preview .grix .ce {
-	max-width: none;
-	height: auto;
-/* 	border: 1px solid var(--gray-lightest); */
-	box-shadow: none;	
-}
-.grix_preview .ce_content,
-.grix_preview .c_inner {
-	border: none;
-}
-.grix_preview  .ce_content-el {
-	max-height: none;
-}
-.grix .ce_mb {
-	background-color: var(--color-highlight-lighten);
-	padding: 0.4rem;
-	/* border: 1px dashed; */
-	border-top: 1px solid white;
-	/* border-color: #AEB0B0; */
-	position: relative;
-	/* height: 2rem; */
-	text-align: center;
-	color: #6E7598;
-	font-weight: 500;
-	margin-left: calc( var(--gap-columns-horizontal) * -1 );
-	margin-right: calc( var(--gap-columns-horizontal) * -1 );	
-}
-.grix .ce > .ce_mb {
-	margin-left: 0;
-	margin-right: 0;	
-}
-.grix .ce_mb:empty {
-   display: none;
-}
-.grix .ce .ce_mb i {
-	text-align: center;
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 2rem;
-	/* display: block; */
-	line-height: 2rem;
-	background-color: aliceblue;
-}
 .grix .ce:last-of-type {
 	
 }
@@ -937,7 +884,7 @@
 	pointer-events: auto;
 }
 .grix .pic .pic_menu,ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¾ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â .grix .ce .ce_menu {
-	background-color: white;
+	background-color: var(--grix-bg);
 }
 .grix .pic .btn .h_menu.h_menu_change_size {
 	height: auto;
@@ -1000,18 +947,52 @@
 	/* border: 1px solid white; */
 	border-top: none;
 }
-.grix .ui-sortable-helper {
-	border: 1px solid var(--color-highlight);
-	
+/* --- Verschieben per Drag & Drop -----------------------------------
+   Grün = freier Platz (Orange bleibt der Auswahl vorbehalten) */
+.grix {
+	--grix-drop: #639922;
+	--grix-drop-fill: rgba(99, 153, 34, .10);
+	--grix-drag-shadow: 0 10px 24px rgba(0, 0, 0, .18), 0 2px 6px rgba(0, 0, 0, .12);
 }
+html[data-color-scheme=dark] .grix {
+	--grix-drop: #97c459;
+	--grix-drop-fill: rgba(151, 196, 89, .14);
+	--grix-drag-shadow: 0 10px 24px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);
+}
+/* Platzhalter: Größe setzt grix.js beim Start auf die des gezogenen Elements */
 .grix .ui-state-highlight {
-	background-color: rgba(129,194,26,.5);
-	max-width: 10rem;
-	height: 40px;
-	margin-bottom: 4px;
+	box-sizing: border-box;
+	max-width: 100%;
+	margin-bottom: var(--gap-columns-horizontal);
+	border: 1.5px dashed var(--grix-drop);
+	border-radius: 6px;
+	background-color: var(--grix-drop-fill);
+}
+/* das gezogene Element: angehoben statt orange (sähe sonst wie ausgewählt aus) */
+.grix .ui-sortable-helper {
+	opacity: .92;
+	z-index: 10;
+}
+.grix .ui-sortable-helper.ce .ce_content,
+.grix .ui-sortable-helper.ce.active .ce_content {
+	border-color: var(--grix-ce-border);
+	box-shadow: var(--grix-drag-shadow);
+}
+.grix .ui-sortable-helper.ce.active .ce_menu {
+	background-color: transparent;
+}
+.grix .ui-sortable-helper.r {
+	box-shadow: var(--grix-drag-shadow);
+}
+/* Spalte, in die das Element eingefügt würde */
+.grix .c_inner.is-drop-target,
+.grix .c.active .c_inner.is-drop-target {
+	border-style: solid;
+	border-color: var(--grix-drop);
+	box-shadow: 0 0 0 1px var(--grix-drop);
 }
 .grix .ui-droppable-hover {
-	background-color: #c9dea9 !important;
+	background-color: var(--grix-drop-hover) !important;
 	
 }
 .grix_celist {
@@ -1077,7 +1058,8 @@
 }
 .grix_lb_content {
 	width: calc(100% - 10vw);
-	background-color: white;
+	background-color: var(--grix-bg);
+	color: var(--grix-text);
 	padding: 2rem;
 	height: calc(100% - 10vw);
 	z-index: 1;
@@ -1122,15 +1104,15 @@
 .grix_lb a.button {
 	padding: 0.7rem 2.5rem;
 	border-radius: 0.4rem;
-	background-color: #eee;
-	color: #333;
+	background-color: var(--grix-button-bg);
+	color: var(--grix-button-text);
 	text-align: center;
 	display: inline-block;
 	float: right;
 	cursor: pointer;
 	margin-left: 0.6rem;
 	font-size: 0.8rem;
-	border: 1px solid #bbb;
+	border: 1px solid var(--grix-button-border);
 	-webkit-transition: background-color .2s ease;
 	-moz-transition: background-color .2s ease;
 	transition: background-color .2s ease;
@@ -1147,12 +1129,14 @@
 	font-weight: normal;
 }
 .grix_lb_unitsconf_wrap {
-	display: flex;
-	justify-content: space-between;
+	/* sechs Ausgabegeräte: so viele Spalten nebeneinander, wie Platz ist */
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+	gap: 1rem 1.25rem;
 	margin-bottom: 1rem;
 }
 .conf {
-	flex-basis: 23%;
+	min-width: 0;
 }
 .grix_lb_unitsconf {
 	margin-bottom: 0.6rem;
@@ -1163,75 +1147,12 @@
 	padding-right: 2px !important;
 }
 .grix_lb_column span {
-	background-color: rgba(0,0,0,0.2);
+	background-color: var(--grix-shade);
 	height: 2rem;
 	display: block;
 }
-.grix-lb__column {
-	background-color: rgba(0,0,0,0.2);
-	height: 1.5rem;
-	
-}
-.selected .grix-lb__column {
-	background-color: var(--color-highlight);
-}
-.grix-lb__unitsconf {
-	display: grid;
-	column-gap: .5rem;
-	margin-bottom: .5rem;
-}
-.grix-lb__unitsconf--12 {
-	grid-template-columns: 1fr;
-}
-.grix-lb__unitsconf--6-6 {
-	grid-template-columns: 1fr 1fr;
-}
-.grix-lb__unitsconf--3-3-3-3 {
-	grid-template-columns: 1fr 1fr 1fr 1fr;
-}
-.grix-lb__unitsconf--4-8 {
-	grid-template-columns: 1fr 2fr;
-}
-.grix-lb__unitsconf--8-4 {
-	grid-template-columns: 2fr 1fr;
-}
-.grix-lb__unitsconf--4-4-8 {
-	grid-template-columns: 4fr 4fr 8fr;
-}
-.grix-lb__unitsconf--8-4-4 {
-	grid-template-columns: 8fr 4fr 4fr;
-}
-.grix-lb__unitsconf--4-8-4 {
-	grid-template-columns: 4fr 8fr 4fr;
-}
-.grix-lb__unitsconf--4-4-4 {
-	grid-template-columns: 1fr 1fr 1fr;
-}
-.grix-lb__unitsconf--4-8 {
-	grid-template-columns: 4fr 8fr;
-}
-.grix-lb__unitsconf--8-4 {
-	grid-template-columns: 8fr 4fr;
-}
-.grix-lb__unitsconf--3-6-3 {
-	grid-template-columns: 1fr 2fr 1fr;
-}
-.grix-lb__unitsconf--2-8-2 {
-	grid-template-columns: 2fr 8fr 2fr;
-}
 .grix_lb_unitsconf.selected .grix_lb_column span {
 	background-color: var(--color-highlight);
-}
-.grix_lb_unitsconf_custom.selected input {
-	background-color: rgba(129,194,26,.1);
-	border: 1px solid var(--color-highlight);
-}
-.grix_lb_unitsconf_custom input {
-	display: block;
-	width: 100%;
-	padding: .4rem;
-	font-size: .8rem;
-	border: 1px solid #ccc;
 }
 .grix_lb_info {
 	max-width: 40rem;
@@ -1239,11 +1160,11 @@
 }
 .grix_lb_info p {
 	font-size: .8rem;
-	color: #666;
+	color: var(--grix-text-muted);
 	text-align: left;
 }
 .grix_lb a.button:hover {
-	background-color: #ddd;
+	background-color: var(--grix-button-hover);
 	
 }
 .grix_lb a.close {
@@ -1310,11 +1231,12 @@
 	background-color: var(--gray-lightest);
 	position: relative;
 	cursor: pointer;
-	transition: 0.3s;
-	border: 1px solid var(--gray-dark);
+	border: 1px solid var(--grix-option-border);
+	border-radius: 6px;
+	overflow: hidden;
 	display: flex;
 	flex-direction: column;
-	
+	transition: border-color .12s, box-shadow .12s;
 }
 .grix__lb-ce-header {
 	border-bottom: 1px solid var(--gray-middle);
@@ -1325,7 +1247,8 @@
 	justify-content: space-between;
 	
 }
-.grix__lb-ce-header span {
+/* nur direkte Kinder (Typ, ID) – sonst bekommt auch die Checkbox Innenabstand */
+.grix__lb-ce-header > span {
 	padding: .2rem .4rem .15rem .4rem;
 	display: block;
 	
@@ -1338,28 +1261,14 @@
 	-moz-user-select: none;
 	-ms-user-select: none;
 	padding: .4rem;
-	background-color: white;
+	background-color: var(--grix-ce-bg);
+	color: var(--grix-text);
 	overflow: hidden;
 		
 }
 .grix__lb-ce.selected {
-	-webkit-transform: scale(.95);
-	-ms-transform: scale(.95);
-	transform: scale(.95);
-	
-}
-.grix__lb-ce.selected:before {
-	width: 3rem;
-	height: 3rem;
-	content: '';
-	position: absolute;
-	display: block;
-	bottom: -.3rem;
-	right: -.3rem;
-	background-image: url('../img/lb-icons/choosen.svg');
-	background-repeat: no-repeat;
-	background-size: cover;
-	
+	border-color: var(--color-highlight);
+	box-shadow: 0 0 0 1px var(--color-highlight);
 }
 .grix__lb-ce .ce_content {
 	max-height: 5rem;
@@ -1377,16 +1286,60 @@
 .grix__lb-ce-id {
 	border-left: 1px solid var(--gray-middle);
 }
+/* CSS-Klassen: Mehrfachauswahl mit Checkbox (eckig = beliebig viele,
+   im Gegensatz zu den runden Radiobuttons der Spaltenkonfiguration) */
+.grix__lb-css-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .4rem;
+	list-style: none;
+}
 .grix_lb_class {
-	padding: 0.6rem 1rem;
-	background-color: rgba(0,0,0,0.1);
-	border-radius: 5px;
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
+	gap: .45rem;
+	padding: .45rem .8rem;
+	border: 1px solid var(--grix-option-border);
+	border-radius: 6px;
+	background-color: var(--grix-bg);
+	color: var(--grix-text);
 	cursor: pointer;
+	user-select: none;
+	transition: border-color .12s, background-color .12s;
+}
+.grix_lb_class:hover {
+	border-color: var(--grix-option-hover-border);
+	background-color: var(--grix-option-hover-bg);
+}
+.grix_lb_class:focus-visible {
+	outline: 2px solid var(--color-highlight);
+	outline-offset: 1px;
 }
 .grix_lb_class.selected {
+	border-color: var(--color-highlight);
 	background-color: var(--color-highlight-lighten);
-	color: var(--color-highlight);
+}
+.grix_lb_class__box {
+	flex: 0 0 14px;
+	height: 14px;
+	border: 2px solid var(--gray-darkest);
+	border-radius: 3px;
+	box-sizing: border-box;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 10px;
+}
+.grix_lb_class.selected .grix_lb_class__box,
+.grix__lb-ce.selected .grix_lb_class__box {
+	border-color: var(--color-highlight);
+	background-color: var(--color-highlight);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E");
+}
+.grix_lb_count {
+	min-height: 1.2em;
+	margin: .5rem 0 0;
+	font-size: .75rem;
+	color: var(--grix-text-muted);
 }
 .grix_page {
 	border: 1px solid gray;
@@ -1426,7 +1379,7 @@
 	width: 100%;
 }
 .grix_help_shortcuts table th {
-	background-color: #ddd;
+	background-color: var(--grix-button-hover);
 }
 .grix_help_shortcuts table th,
 .grix_help_shortcuts table td {
@@ -1464,4 +1417,765 @@
 		/* left: 0; */
 		/* top: 0; */
 	}		
+}
+
+
+/* ------------------------------------------------------------------
+   Menü-Icons als Maske: Die Farbe kommt aus --grix-icon und passt sich
+   damit hellem und dunklem Backend an.
+   ------------------------------------------------------------------ */
+.grix .btn.ins_col,
+.grix .btn.add_row,
+.grix .btn.ins_row,
+.grix .btn.edi_ele,
+.grix .btn.ins_ele,
+.grix .btn.rem_ele,
+.grix .btn.del_col,
+.grix .btn.del_row,
+.grix .btn.del_ele,
+.grix .btn.add_pic,
+.grix .btn.add_ce,
+.grix .btn.adj_col,
+.grix .btn.adj_row,
+.grix .btn.reorder[data-dir="up"],
+.grix .btn.reorder[data-dir="down"] {
+	position: relative;
+}
+.grix .btn.ins_col::before,
+.grix .btn.add_row::before,
+.grix .btn.ins_row::before,
+.grix .btn.edi_ele::before,
+.grix .btn.ins_ele::before,
+.grix .btn.rem_ele::before,
+.grix .btn.del_col::before,
+.grix .btn.del_row::before,
+.grix .btn.del_ele::before,
+.grix .btn.add_pic::before,
+.grix .btn.add_ce::before,
+.grix .btn.adj_col::before,
+.grix .btn.adj_row::before,
+.grix .btn.reorder[data-dir="up"]::before,
+.grix .btn.reorder[data-dir="down"]::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-color: var(--grix-icon);
+	-webkit-mask: var(--grix-btn-icon) center / 59% no-repeat;
+	mask: var(--grix-btn-icon) center / 59% no-repeat;
+}
+
+/* ------------------------------------------------------------------
+   Dark Mode (Contao 5 setzt html[data-color-scheme=dark])
+   Werte angelehnt an Contaos eigene Dark-Mode-Palette.
+   ------------------------------------------------------------------ */
+html[data-color-scheme=dark] .grix {
+	--cl1: #9fa4a8;
+	--color-highlight-lighten: rgba(244,124,0,.18);
+	--gray-lightest: #1b1d21;
+	--gray-light: #272a30;
+	--gray-middle: #393b3f;
+	--gray-dark: #44464b;
+	--gray-darkest: #8f939b;
+	--grix-bg: var(--content-bg);
+	--grix-ce-bg: #1b1d21;
+	--grix-text: var(--text);
+	--grix-text-muted: #9fa4a8;
+	--grix-icon: #a4a9b1;
+	--grix-btn-hover: #31333a;
+	--grix-shade: rgba(255,255,255,.2);
+	--grix-shade-light: rgba(255,255,255,.1);
+	--grix-border-strong: rgba(255,255,255,.25);
+	--grix-button-bg: var(--form-button);
+	--grix-button-hover: #3a3d45;
+	--grix-button-border: var(--form-border);
+	--grix-button-text: var(--text);
+	--grix-input-border: var(--form-border);
+	--grix-drop-hover: rgba(129,194,26,.3);
+	--grix-json-key: #ddd;
+	--grix-json-number: #6cb6ff;
+}
+
+
+/* ------------------------------------------------------------------
+   Lightbox: Spaltenkonfiguration als auswählbare Optionen
+   (Kachel mit Rahmen, Radiobutton, Hover, Beschriftung, Tastaturfokus)
+   ------------------------------------------------------------------ */
+.grix {
+	--grix-option-border: #e0e0e2;
+	--grix-option-hover-border: #f4a35c;
+	--grix-option-hover-bg: #fff7ef;
+	--grix-bar: rgba(0,0,0,.18);
+	--grix-bar-hover: rgba(0,0,0,.32);
+}
+html[data-color-scheme=dark] .grix {
+	--grix-option-border: #393b3f;
+	--grix-option-hover-border: #a85a14;
+	--grix-option-hover-bg: rgba(244,124,0,.08);
+	--grix-bar: rgba(255,255,255,.18);
+	--grix-bar-hover: rgba(255,255,255,.32);
+}
+.grix_lb_hint {
+	margin: -0.6rem 0 1rem;
+	font-size: .8rem;
+	color: var(--grix-text-muted);
+}
+.grix-lb__unitsconf {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	margin-bottom: .35rem;
+	padding: .3rem .5rem;
+	border: 1px solid var(--grix-option-border);
+	border-radius: 6px;
+	cursor: pointer;
+	text-decoration: none;
+	color: inherit;
+	transition: border-color .12s, background-color .12s;
+}
+.grix-lb__unitsconf:hover {
+	border-color: var(--grix-option-hover-border);
+	background-color: var(--grix-option-hover-bg);
+}
+.grix-lb__unitsconf:focus-visible {
+	outline: 2px solid var(--color-highlight);
+	outline-offset: 1px;
+}
+.grix-lb__unitsconf.selected {
+	border-color: var(--color-highlight);
+	background-color: var(--color-highlight-lighten);
+}
+.grix-lb__radio {
+	flex: 0 0 14px;
+	height: 14px;
+	border-radius: 50%;
+	border: 2px solid var(--gray-darkest);
+	box-sizing: border-box;
+}
+.grix-lb__unitsconf.selected .grix-lb__radio {
+	border: 4px solid var(--color-highlight);
+}
+.grix-lb__bars {
+	flex: 1;
+	display: flex;
+	gap: 4px;
+}
+.grix-lb__column {
+	flex-basis: 0;
+	height: 1rem;
+	border-radius: 2px;
+	background-color: var(--grix-bar);
+	transition: background-color .12s;
+}
+.grix-lb__unitsconf:hover .grix-lb__column {
+	background-color: var(--grix-bar-hover);
+}
+.grix-lb__unitsconf.selected .grix-lb__column {
+	background-color: var(--color-highlight);
+}
+.grix-lb__label {
+	flex: 0 0 2.6rem;
+	text-align: right;
+	font-size: .7rem;
+	color: var(--grix-text-muted);
+	font-variant-numeric: tabular-nums;
+}
+.grix_lb_unitsconf_custom input {
+	display: block;
+	width: 100%;
+	padding: .4rem .5rem;
+	font-size: .8rem;
+	border: 1px solid var(--grix-input-border);
+	border-radius: 6px;
+	background-color: var(--grix-bg);
+	color: var(--grix-text);
+}
+.grix_lb_unitsconf_custom input::placeholder {
+	color: var(--grix-text-muted);
+}
+.grix_lb_unitsconf_custom input:focus-visible {
+	outline: 2px solid var(--color-highlight);
+	outline-offset: 1px;
+}
+.grix_lb_unitsconf_custom.selected input {
+	border-color: var(--color-highlight);
+	background-color: var(--color-highlight-lighten);
+}
+
+/* Inhaltselemente importieren: Kachel mit Checkbox im Kopf */
+.grix__lb-ce:hover {
+	border-color: var(--grix-option-hover-border);
+}
+.grix__lb-ce:hover .grix__lb-ce-header {
+	background-color: var(--grix-option-hover-bg);
+}
+.grix__lb-ce:focus-visible {
+	outline: 2px solid var(--color-highlight);
+	outline-offset: 2px;
+}
+.grix__lb-ce.selected .grix__lb-ce-header {
+	background-color: var(--color-highlight-lighten);
+	color: var(--grix-text);
+}
+.grix__lb-ce-type {
+	display: flex !important;
+	align-items: center;
+	gap: .4rem;
+	min-width: 0;
+}
+
+/* Inhaltselemente, die schon im Raster stehen */
+.grix__lb-ce-used {
+	display: none;
+	position: absolute;
+	left: .4rem;
+	bottom: .4rem;
+	padding: .15rem .45rem;
+	border-radius: 4px;
+	font-size: .7rem;
+	line-height: 1.3;
+	background-color: var(--grix-bg);
+	color: var(--grix-text-muted);
+	border: 1px solid var(--grix-option-border);
+}
+.grix__lb-ce.is-used .grix__lb-ce-used {
+	display: inline-block;
+}
+.grix__lb-ce.is-used .grix__lb-ce-content {
+	opacity: .5;
+}
+
+/* Kachelkopf immer einzeilig: langer Typname wird mit „…“ gekürzt, die ID nie */
+.grix__lb-ce-type {
+	flex: 1 1 auto;
+}
+.grix__lb-ce-type-name {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.grix__lb-ce-id {
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+
+
+/* ==================================================================
+   Ebenen deutlich unterscheiden
+   Reihe  = Band mit Kopfzeile (Blaugrau)
+   Spalte = gestrichelter Platz mit Fußzeile
+   Inhaltselement = Karte mit Typ-Kopf
+   Markiert (.active) = orange durchgezogen; Hover auf einem Menü = orange Kontur
+   ================================================================== */
+.grix {
+	--grix-row-bg: #f4f7fa;
+	--grix-row-border: #c5d0dc;
+	--grix-row-head-bg: #e6edf4;
+	--grix-row-text: #46617d;
+	--grix-col-border: #b4b4b8;
+	--grix-ce-border: #d6d6d8;
+	--grix-ce-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+html[data-color-scheme=dark] .grix {
+	--grix-row-bg: #161b21;
+	--grix-row-border: #34404d;
+	--grix-row-head-bg: #1e2731;
+	--grix-row-text: #9db3ca;
+	--grix-col-border: #4a4d53;
+	--grix-ce-border: #393b3f;
+	--grix-ce-shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+
+/* Beschriftung in den Menüs (links), Buttons rechts */
+.grix .menu {
+	justify-content: flex-end;
+	gap: 0;
+}
+.grix .grix_lbl {
+	flex: 0 1 auto;
+	min-width: 0;
+	margin-right: auto;
+	padding: 0 .45rem;
+	font-size: .7rem;
+	line-height: 1.2;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--grix-text-muted);
+}
+.grix .menu > .btn {
+	flex: 0 0 auto;
+}
+
+/* --- Reihe ------------------------------------------------------- */
+.grix .r {
+	padding: 0;
+	background-color: var(--grix-row-bg);
+	border: 1px solid var(--grix-row-border);
+	border-radius: 6px;
+	transition: box-shadow .12s, border-color .12s;
+}
+.grix .r .r_content {
+	border: none;
+	padding: var(--gap-columns-horizontal) calc(var(--gap-columns-horizontal) * .5);
+}
+.grix .r .r_menu {
+	margin: 0;
+	border: none;
+	border-bottom: 1px solid var(--grix-row-border);
+	border-radius: 5px 5px 0 0;
+	background-color: var(--grix-row-head-bg);
+}
+.grix .grix_lbl--row {
+	font-weight: 600;
+	color: var(--grix-row-text);
+}
+.grix .r.active {
+	border-color: var(--color-highlight);
+	box-shadow: 0 0 0 1px var(--color-highlight);
+}
+.grix .r.active .r_content {
+	border: none;
+}
+.grix .r.active > .r_menu {
+	border-color: var(--color-highlight);
+	background-color: var(--color-highlight-lighten);
+}
+
+/* --- Spalte ------------------------------------------------------ */
+.grix .c_inner {
+	border: 1.5px dashed var(--grix-col-border);
+	border-radius: 6px;
+	background-color: transparent;
+	transition: border-color .12s, box-shadow .12s;
+}
+.grix .c .c_menu {
+	background-color: transparent;
+	border-top: none;
+	border-radius: 0 0 6px 6px;
+}
+.grix .c.active .c_inner {
+	border-style: solid;
+	border-color: var(--color-highlight);
+	box-shadow: 0 0 0 1px var(--color-highlight);
+}
+.grix .c.active > .c_inner > .c_menu {
+	background-color: var(--color-highlight-lighten);
+}
+
+/* --- Inhaltselement ---------------------------------------------- */
+.grix .ce.active {
+	border: none;
+}
+.grix .ce_content {
+	border: 1px solid var(--grix-ce-border);
+	border-radius: 6px;
+	box-shadow: var(--grix-ce-shadow);
+	background-color: var(--grix-ce-bg);
+	transition: border-color .12s, box-shadow .12s;
+}
+.grix .ce_menu {
+	background-color: transparent;
+	border-bottom: 1px solid var(--grix-ce-border);
+}
+.grix .grix_lbl--ce {
+	font-size: .68rem;
+}
+/* Aktions-Icons der Elemente zurückhaltend, voll sichtbar bei Hover, Fokus und Markierung */
+.grix .ce_menu > .btn {
+	opacity: .35;
+	transition: opacity .12s, background-color .1s;
+}
+.grix .ce:hover .ce_menu > .btn,
+.grix .ce:focus-within .ce_menu > .btn,
+.grix .ce.active .ce_menu > .btn {
+	opacity: 1;
+}
+@media (hover: none) {
+	.grix .ce_menu > .btn {
+		opacity: 1;
+	}
+}
+.grix .ce.active .ce_content {
+	border-color: var(--color-highlight);
+	box-shadow: 0 0 0 1px var(--color-highlight);
+}
+.grix .ce.active .ce_menu {
+	background-color: var(--color-highlight-lighten);
+}
+
+/* --- Zuordnung: Hover auf einem Menü hebt das zugehörige Element hervor ---
+   (weicher Schein, damit es nicht mit „markiert“ verwechselt wird) */
+.grix {
+	--grix-hover-glow: 0 0 0 3px rgba(244,124,0,.28);
+}
+html[data-color-scheme=dark] .grix {
+	--grix-hover-glow: 0 0 0 3px rgba(244,124,0,.35);
+}
+.grix .r:not(.active):has(> .r_menu:hover) {
+	box-shadow: var(--grix-hover-glow);
+}
+.grix .c:not(.active):has(> .c_inner > .c_menu:hover) > .c_inner {
+	box-shadow: var(--grix-hover-glow);
+}
+.grix .ce:not(.active):has(> .ce_content > .ce_menu:hover) > .ce_content {
+	box-shadow: var(--grix-hover-glow);
+}
+
+/* --- Beschriftung ausblenden, wenn der Kasten zu schmal ist ---------- */
+.grix .r,
+.grix .c_inner,
+.grix .ce_content {
+	container-type: inline-size;
+}
+@container (max-width: 21rem) {
+	.grix .grix_lbl--row { display: none; }
+}
+@container (max-width: 12rem) {
+	.grix .grix_lbl--col { display: none; }
+}
+@container (max-width: 9rem) {
+	.grix .grix_lbl--ce { display: none; }
+}
+
+
+
+/* ==================================================================
+   Frontend-Vorschau im iframe (Button „Vorschau“ / Leertaste)
+   ================================================================== */
+.grix_preview_frame .grix_grid {
+	display: none;
+}
+.grix_frame_wrap {
+	margin: var(--padding-module);
+	border: 1px solid var(--grix-option-border);
+	border-radius: 6px;
+	overflow: hidden;
+	background-color: var(--grix-row-bg);
+}
+.grix_frame_bar {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: .35rem .6rem;
+	font-size: .75rem;
+	color: var(--grix-text-muted);
+	border-bottom: 1px solid var(--grix-option-border);
+	background-color: var(--grix-bg);
+}
+.grix_frame_wrap.error .grix_frame_bar {
+	border-bottom: none;
+}
+.grix_frame_viewport {
+	position: relative;
+	overflow: hidden;
+	/* clip: nicht scrollbar, auch nicht durch Sprungmarken im iframe */
+	overflow: clip;
+}
+.grix_frame {
+	display: block;
+	border: 0;
+	background-color: #fff;
+	transform-origin: 0 0;
+	box-shadow: 0 0 0 1px var(--grix-option-border);
+}
+/* bis zum Laden nur den Hinweis zeigen */
+.grix_frame_wrap:not(.loaded) .grix_frame {
+	visibility: hidden;
+}
+
+
+/* ==================================================================
+   Grix-Templates: Dialoge „Als Template speichern“ und „Template einfügen“
+   ================================================================== */
+.grix_dialog {
+	width: min(34rem, 92vw);
+	padding: 1.2rem 1.4rem;
+	border: 1px solid var(--grix-option-border);
+	border-radius: 8px;
+	background-color: var(--grix-bg);
+	color: var(--grix-text);
+	box-shadow: 0 12px 32px rgba(0,0,0,.25);
+}
+.grix_dialog::backdrop {
+	background-color: rgba(0,0,0,.45);
+}
+.grix_dialog h2 {
+	margin: 0 0 .5rem;
+	font-size: .95rem;
+	font-weight: 600;
+}
+.grix_dialog label {
+	display: block;
+	margin: .7rem 0 .25rem;
+	font-size: .8rem;
+}
+.grix_dialog .tl_text,
+.grix_dialog .tl_textarea {
+	width: 100%;
+	box-sizing: border-box;
+}
+.grix_dialog__hint {
+	margin: 0 0 .4rem;
+	font-size: .78rem;
+	color: var(--grix-text-muted);
+}
+.grix_dialog__status {
+	min-height: 1.2em;
+	margin: .6rem 0 0;
+	font-size: .78rem;
+	color: var(--grix-text-muted);
+}
+.grix_dialog__status.error {
+	color: var(--red, #c7241f);
+}
+.grix_dialog__buttons {
+	display: flex;
+	gap: .5rem;
+	margin-top: .8rem;
+}
+
+/* Liste der Templates (Radio-Kacheln wie bei der Spaltenkonfiguration) */
+.grix_tpl_list {
+	display: flex;
+	flex-direction: column;
+	gap: .35rem;
+	max-height: 45vh;
+	overflow: auto;
+	margin: .3rem 0 .8rem;
+}
+.grix_dialog label.grix_tpl_item {
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+	margin: 0;
+	padding: .45rem .6rem;
+	border: 1px solid var(--grix-option-border);
+	border-radius: 6px;
+	cursor: pointer;
+	transition: border-color .12s, background-color .12s;
+}
+.grix_tpl_item:hover {
+	border-color: var(--grix-option-hover-border);
+	background-color: var(--grix-option-hover-bg);
+}
+.grix_tpl_item:has(input:checked) {
+	border-color: var(--color-highlight);
+	background-color: var(--color-highlight-lighten);
+}
+.grix_tpl_item input {
+	accent-color: var(--color-highlight);
+	margin: 0;
+}
+.grix_tpl_item__text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.grix_tpl_item__title {
+	font-weight: 600;
+	font-size: .82rem;
+}
+.grix_tpl_item__desc,
+.grix_tpl_item__count {
+	font-size: .72rem;
+	color: var(--grix-text-muted);
+}
+.grix_tpl_item__count {
+	white-space: nowrap;
+}
+
+/* Anhängen / Ersetzen */
+.grix_tpl_mode {
+	margin: 0;
+	padding: .6rem .8rem;
+	border: 1px solid var(--grix-option-border);
+	border-radius: 6px;
+}
+.grix_tpl_mode legend {
+	padding: 0 .3rem;
+	font-size: .78rem;
+	color: var(--grix-text-muted);
+}
+.grix_dialog .grix_tpl_mode label {
+	display: flex;
+	align-items: center;
+	gap: .4rem;
+	margin: .2rem 0;
+}
+.grix_tpl_mode input {
+	accent-color: var(--color-highlight);
+	margin: 0;
+}
+.grix_tpl_mode .grix_dialog__hint {
+	margin: .4rem 0 0;
+}
+
+
+/* --- Abstand unterhalb (margin-bottom) ----------------------------
+   Schraffierte Fläche unter dem Element, maßstäblich verkleinert (die Höhe
+   wächst mit der Stufe). Geerbte Werte gestrichelt, ein hier gesetztes 0 als
+   gepunktete Linie. Am unteren Rand lässt sich der Abstand ziehen. */
+.grix {
+	--grix-mb-line: rgba(70, 80, 110, .2);
+	--grix-mb-line-hover: rgba(70, 80, 110, .34);
+	--grix-mb-edge: rgba(70, 80, 110, .5);
+	--grix-mb-text: #4f5568;
+}
+html[data-color-scheme=dark] .grix {
+	--grix-mb-line: rgba(180, 188, 215, .18);
+	--grix-mb-line-hover: rgba(180, 188, 215, .32);
+	--grix-mb-edge: rgba(180, 188, 215, .5);
+	--grix-mb-text: #c3c8d6;
+}
+.grix .grix_mb {
+	position: relative;
+	box-sizing: border-box;
+	border-left: 2px solid var(--grix-mb-edge);
+	background-image: repeating-linear-gradient(-45deg, transparent 0 5px, var(--grix-mb-line) 5px 6px);
+	cursor: pointer;
+}
+.grix .grix_mb:hover,
+.grix .grix_mb.is-dragging {
+	--grix-mb-line: var(--grix-mb-line-hover);
+}
+.grix .grix_mb--inherited {
+	border-left-style: dashed;
+	background-image: repeating-linear-gradient(-45deg, transparent 0 7px, var(--grix-mb-line) 7px 8px);
+}
+.grix .grix_mb--zero {
+	border-left: none;
+	background-image: repeating-linear-gradient(90deg, var(--grix-mb-edge) 0 3px, transparent 3px 6px);
+	background-size: 100% 1px;
+	background-position: left center;
+	background-repeat: no-repeat;
+}
+.grix .grix_mb__lbl {
+	position: absolute;
+	top: 50%;
+	right: 4px;
+	transform: translateY(-50%);
+	max-width: calc(100% - 10px);
+	padding: 0 4px;
+	border-radius: 3px;
+	background-color: var(--grix-ce-bg);
+	color: var(--grix-mb-text);
+	font-size: .62rem;
+	font-weight: 600;
+	line-height: 12px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+}
+.grix .grix_mb--inherited .grix_mb__lbl {
+	color: var(--grix-text-muted);
+	font-weight: 400;
+}
+.grix .grix_mb__handle {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -3px;
+	height: 7px;
+	z-index: 2;
+	cursor: ns-resize;
+	touch-action: none;
+}
+.grix .grix_mb__handle::after {
+	content: '';
+	position: absolute;
+	top: 2px;
+	left: 50%;
+	width: 24px;
+	height: 3px;
+	margin-left: -12px;
+	border-radius: 2px;
+	background-color: var(--grix-mb-edge);
+	opacity: 0;
+	transition: opacity .12s;
+}
+.grix .grix_mb:hover .grix_mb__handle::after,
+.grix .grix_mb.is-dragging .grix_mb__handle::after {
+	opacity: 1;
+}
+@media (hover: none) {
+	.grix .grix_mb__handle::after {
+		opacity: 1;
+	}
+}
+body.grix-mb-dragging,
+body.grix-mb-dragging * {
+	cursor: ns-resize !important;
+	user-select: none;
+}
+/* Reihe: die Fläche liegt unter dem Reihenkasten, der Abstand zur nächsten Reihe wächst mit */
+.grix .r.has-mb {
+	position: relative;
+	margin-bottom: calc(var(--grix-mb-h) + 13px);
+}
+.grix .r > .grix_mb {
+	position: absolute;
+	top: calc(100% + 1px);
+	left: -1px;
+	right: -1px;
+}
+
+
+/* --- Werte-Gruppen der Werkzeugleiste: [ – | Wert | + ] ---------------
+   Der Wert steht zwischen den Buttons, das Label darunter ist fest und kurz.
+   Gesamtbreite wie zuvor die zwei Buttons (2 × 2rem + 2,4rem ≈ 2 × 3,2rem).
+   Klick auf den Wert entfernt ihn (für das aktuelle Gerät). */
+.button_wrap--stepper .grix_button {
+	width: 2rem;
+}
+.grix_value {
+	box-sizing: border-box;
+	width: 2.4rem;
+	min-height: 2.5rem;
+	height: 2rem;
+	padding: 0 .15rem;
+	border: 1px solid var(--gray-darkest);
+	background-color: transparent;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: border-color .3s, color .3s;
+}
+.grix_value .info {
+	font-size: .75rem;
+	font-weight: 600;
+	color: var(--grix-text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.grix_value.is-inherited .info {
+	font-weight: 400;
+	color: var(--grix-text-muted);
+}
+.grix_value:hover {
+	border-color: var(--color-highlight);
+}
+/* eigener Wert: beim Hover durchgestrichen = wird beim Klick entfernt */
+.grix_value:not(.is-inherited):hover .info {
+	text-decoration: line-through;
+	color: var(--color-highlight);
+}
+.grix_value:focus {
+	outline: 0;
+}
+.grix_value:focus-visible {
+	border-color: var(--color-highlight);
+}
+/* Das Label darf die Gruppe nie breiter machen als die Buttons */
+.button_wrap--stepper .buttons_label {
+	width: 0;
+	min-width: 100%;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }

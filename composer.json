@@ -17,7 +17,7 @@
         "source": "https://github.com/georgpreissl/contao-grix-sitebuilder"
     },
     "require": {
-        "php": "^8.0",
+        "php": "^8.1",
         "contao/core-bundle": "^5"
     },
     "autoload": {

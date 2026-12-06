@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/en/tl_article.php" source-language="en">
+    <body>
+      <trans-unit id="tl_article.grixJs">
+        <source>Grix JS</source>
+      </trans-unit>
+      <trans-unit id="tl_article.grixToggle.0">
+        <source>Activate Grix</source>
+      </trans-unit>
+      <trans-unit id="tl_article.grixToggle.1">
+        <source>Enable the Grix extension for this article</source>
+      </trans-unit>
+      <trans-unit id="tl_article.grixListIcon.0">
+        <source>Grix grid</source>
+      </trans-unit>
+      <trans-unit id="tl_article.grixListIcon.1">
+        <source>Edit article with Grix</source>
+      </trans-unit>
+      <trans-unit id="tl_article.grixHtmlFrontend.0">
+        <source>Grix front end output</source>
+      </trans-unit>
+      <trans-unit id="tl_article.grixHtmlFrontend.1">
+        <source>The front end HTML code created by Grix</source>
+      </trans-unit>
+      <trans-unit id="tl_article.CEsUsed.0">
+        <source>Used content elements</source>
+      </trans-unit>
+      <trans-unit id="tl_article.CEsUsed.1">
+        <source>Content elements used by Grix</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

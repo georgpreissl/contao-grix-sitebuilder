@@ -27,11 +27,12 @@
 			
 			
 			$.ajax({
-				url: '/grixload',
+				url: grixUrl('load'),
 				type: 'POST',
 				dataType: 'json',
 				data: {
-					articleId: articleId
+					articleId: articleId,
+					REQUEST_TOKEN: Contao.request_token
 				},
 				async: true,  
 				cache: false,
@@ -60,12 +61,18 @@
 					var obCE = new GrixCE();
 					obCE.id = ceId;
 
-					if (obP.elements[nrIx].elements) {
-						// insert the element into the clicked column
-						obP.elements[nrIx].elements.push(obCE);
-					} else{
-						// insert the element after the clicked CE 
+					var obTarget = obP.elements[nrIx];
+
+					if (obTarget.type === 'ce') {
+						// Plus an einem Inhaltselement: neues Element direkt danach einfügen.
+						// (Nicht an „elements“ erkennen – auch Inhaltselemente können ein
+						// leeres elements-Array haben, dann landete das neue Element unsichtbar
+						// IM Inhaltselement.)
 						obP.elements.splice(nrIx+1, 0, obCE);
+					} else {
+						// Plus an einer Spalte: neues Element am Ende der Spalte einfügen
+						if (!Array.isArray(obTarget.elements)) obTarget.elements = [];
+						obTarget.elements.push(obCE);
 					};
 
 					// Convert back to JSON and save it
@@ -85,13 +92,14 @@
 		// save the grix js of the current article
 		function insertGrixJs(grixjs,articleId,ceId) {
 			$.ajax({
-				url: '/grixinsert',
+				url: grixUrl('insert'),
 				type: 'POST',
 				dataType: 'json',
 				data: {
 					grixJs: grixjs,
 					articleId: articleId,
-					ceId: ceId
+					ceId: ceId,
+					REQUEST_TOKEN: Contao.request_token
 				},
 				success: function(msg){
 					// console.log(msg);
@@ -108,6 +116,11 @@
 			});
 		}
 
+
+		// URL eines Grix-Endpunkts, z.B. /contao/grix/load (Pfad = Backend-Präfix)
+		function grixUrl(stAction) {
+			return window.location.pathname.replace(/\/$/, '') + '/grix/' + stAction;
+		}
 
 		var getUrlParameter = function getUrlParameter(sParam) {
 		    var sPageURL = decodeURIComponent(window.location.search.substring(1)),

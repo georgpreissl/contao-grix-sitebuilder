@@ -1,0 +1,40 @@
+services:
+    GeorgPreissl\ContaoGrixBundle\Controller\GrixController:
+        public: true
+        arguments:
+            - '@security.helper'
+            - '@contao.csrf.token_manager'
+            - '@database_connection'
+            - '%contao.csrf_token_name%'
+            - '@contao.framework'
+            - '@contao.routing.content_url_generator'
+            - '@router'
+        tags: ['controller.service_arguments']
+
+    GeorgPreissl\ContaoGrixBundle\EventListener\GrixRedirectListener:
+        arguments:
+            - '@contao.routing.scope_matcher'
+            - '@database_connection'
+            - '@router'
+        tags:
+            - { name: kernel.event_listener, event: kernel.response }
+
+    GeorgPreissl\ContaoGrixBundle\EventListener\GrixBackLinkListener:
+        arguments:
+            - '@contao.routing.scope_matcher'
+            - '@database_connection'
+            - '@router'
+        tags:
+            - { name: kernel.event_listener, event: kernel.response }
+
+    GeorgPreissl\ContaoGrixBundle\Migration\MarginScaleMigration:
+        arguments:
+            - '@database_connection'
+        tags:
+            - { name: contao.migration }
+
+    GeorgPreissl\ContaoGrixBundle\Migration\Bootstrap5Migration:
+        arguments:
+            - '@database_connection'
+        tags:
+            - { name: contao.migration }

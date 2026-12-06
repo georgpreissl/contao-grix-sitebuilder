@@ -1,24 +1,45 @@
-grix.contoller.getpage:
-    path: /grixtest/{action}
+# Alle Grix-Endpunkte liegen unter dem Backend-Präfix (Standard: /contao).
+# Damit greifen Backend-Firewall und access_control (ROLE_USER). Zusätzlich
+# prüft der Controller selbst Login, CSRF-Token und die Artikelrechte.
+
+grix.save:
+    path: '%contao.backend.route_prefix%/grix/save'
     defaults:
         _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::save
         _scope: backend
-        _token_check: false
-grix.contoller.grixsave:
-    path: /grixsave
-    defaults:
-        _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::save
-        _scope: backend
-        _token_check: false
-grix.contoller.grixload:
-    path: /grixload
+    methods: [POST]
+
+grix.load:
+    path: '%contao.backend.route_prefix%/grix/load'
     defaults:
         _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::load
         _scope: backend
-        _token_check: false
-grix.contoller.grixinsert:
-    path: /grixinsert
+    methods: [POST]
+
+grix.insert:
+    path: '%contao.backend.route_prefix%/grix/insert'
     defaults:
         _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::insert
         _scope: backend
-        _token_check: false
+    methods: [POST]
+
+grix.preview:
+    path: '%contao.backend.route_prefix%/grix/preview'
+    defaults:
+        _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::preview
+        _scope: backend
+    methods: [POST]
+
+grix.template_list:
+    path: '%contao.backend.route_prefix%/grix/template/list'
+    defaults:
+        _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::templateList
+        _scope: backend
+    methods: [POST]
+
+grix.template_save:
+    path: '%contao.backend.route_prefix%/grix/template/save'
+    defaults:
+        _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::templateSave
+        _scope: backend
+    methods: [POST]

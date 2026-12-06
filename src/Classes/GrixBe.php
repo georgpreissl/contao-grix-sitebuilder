@@ -35,6 +35,8 @@ class GrixBe extends BackendModule
 	{
 		// include the tl_grix.php language file for later usage
 		$this->loadLanguageFile('tl_grix'); 
+		// für die Namen der Elementtypen ($GLOBALS['TL_LANG']['CTE'])
+		$this->loadLanguageFile('default');
 
 		// include CSS & Javascripts
 
@@ -63,7 +65,10 @@ class GrixBe extends BackendModule
 
 		// get the id of the article to edit
 		// eg. main.php ? do=grixbe & id=4 & ref=f450a0f36c3019d4030aeab540292c3d
-		$id = Input::get('id');
+		$id = (int) Input::get('id');
+
+		// der User muss den Artikel lesen (Ansicht) bzw. bearbeiten (Speichern) dürfen
+		GrixPermission::checkArticle($id, Input::post('FORM_SUBMIT') == 'tl_grix');
 
 
 		// if the grixBeForm has been submitted, save js and html to the database
@@ -132,6 +137,11 @@ class GrixBe extends BackendModule
 				$arrCE['html'] = Controller::getContentElement($objCEsAll->current(),'main');
 				$arrCE['id'] = $objCEsAll->id;
 				$arrCE['type'] = $objCEsAll->type;
+
+				// lesbarer Name des Elementtyps (wie in der Auswahl „Elementtyp“), sonst der technische Typ
+				$label = $GLOBALS['TL_LANG']['CTE'][$objCEsAll->type] ?? null;
+				$label = \is_array($label) ? ($label[0] ?? null) : $label;
+				$arrCE['label'] = \is_string($label) && $label !== '' ? $label : $objCEsAll->type;
 				$arrCEsData[] = $arrCE;
 			}
 		}
@@ -228,10 +238,10 @@ class GrixBe extends BackendModule
 
 		if (!$user->isAdmin)
 		{
-			foreach ($this->User->pagemounts as $id)
+			foreach ($user->pagemounts as $pageId)
 			{
-				$arrPids[] = $id;
-				$arrPids = array_merge($arrPids, $this->Database->getChildRecords($id, 'tl_page'));
+				$arrPids[] = $pageId;
+				$arrPids = array_merge($arrPids, $this->Database->getChildRecords($pageId, 'tl_page'));
 			}
 
 			if (empty($arrPids))

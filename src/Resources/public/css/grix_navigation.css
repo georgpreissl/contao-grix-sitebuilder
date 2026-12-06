@@ -1,0 +1,8 @@
+/* Icon des Bereichs „Grix“ in der Backend-Navigation – gleiche Form und Farbe wie
+   Contaos eigene Bereichs-Icons (13 px, #6c7174 bzw. im Dark Mode #9fa4a8). */
+#tl_navigation .group-grix {
+	background: url(../img/nav-grix.svg) 3px 2px no-repeat;
+}
+html[data-color-scheme=dark] #tl_navigation .group-grix {
+	background-image: url(../img/nav-grix--dark.svg);
+}

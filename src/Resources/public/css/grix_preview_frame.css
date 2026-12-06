@@ -1,0 +1,6 @@
+/* Wird nur in der Grix-Vorschau (iframe im Backend) geladen:
+   Contaos Frontend-Vorschauleiste ausblenden. Sie steckt im Element
+   <cto-toolbar> (Shadow DOM), daher wird das Element selbst versteckt. */
+cto-toolbar {
+	display: none !important;
+}

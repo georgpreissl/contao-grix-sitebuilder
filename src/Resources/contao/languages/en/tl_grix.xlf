@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/en/tl_grix.php" source-language="en">
+    <body>
+      <trans-unit id="tl_grix.locationHeadline">
+        <source>Edit article '%s' of page '%s' with Grix</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.reset.0">
+        <source>Reset</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.reset.1">
+        <source></source>
+      </trans-unit>
+      <trans-unit id="tl_grix.preview">
+        <source>Toggle preview</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceChange">
+        <source>Switch view</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceXs">
+        <source>Phone</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceSm">
+        <source>Phone landscape</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceMd">
+        <source>Tablet</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceLg">
+        <source>Laptop</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceXl">
+        <source>Desktop</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceXxl">
+        <source>Large screen</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceInfoXs">
+        <source>Phone · XS · all widths</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceInfoSm">
+        <source>Phone landscape · SM · from 576px</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceInfoMd">
+        <source>Tablet · MD · from 768px</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceInfoLg">
+        <source>Laptop · LG · from 992px</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceInfoXl">
+        <source>Desktop · XL · from 1200px</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.deviceInfoXxl">
+        <source>Large screen · XXL · from 1400px</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_label_preview">
+        <source>Preview</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_label_duplicate">
+        <source>Copy</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_label_deselect">
+        <source>Deselect</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_label_devices">
+        <source>Output device</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_label_width">
+        <source>Width</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_width_minus">
+        <source>Decrease the width of the selected elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_width_plus">
+        <source>Increase the width of the selected elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_width_remove">
+        <source>Do not define the width of the selected elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_label_offset">
+        <source>Offset</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_offset_minus">
+        <source>Decrease the offset of the selected elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_offset_plus">
+        <source>Increase the offset of the selected elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_offset_remove">
+        <source>Do not define the offset of the selected elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_label_order">
+        <source>Order</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_order_minus">
+        <source>Move the selected columns further forward (order)</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_order_plus">
+        <source>Move the selected columns further back (order)</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_order_remove">
+        <source>Do not define the order of the selected columns</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_orderFirst">
+        <source>First</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_orderLast">
+        <source>Last</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_label_margin">
+        <source>Margin</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_margin_minus">
+        <source>Decrease the bottom margin of the selected elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_margin_plus">
+        <source>Increase the bottom margin of the selected elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_margin_remove">
+        <source>Do not define the bottom margin of the selected elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_duplicate">
+        <source>Duplicate the selected element</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_deselect">
+        <source>Clear selection</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbChooseArticle">
+        <source>Choose article:</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbChooseClasses">
+        <source>Choose CSS classes</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbChooseClassesHint">
+        <source>Multiple selection possible</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbClassesCountOne">
+        <source>%d class selected</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbClassesCountMany">
+        <source>%d classes selected</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbChooseConfig">
+        <source>Choose column configuration</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbChooseConfigHint">
+        <source>Click a layout or enter your own</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbCustomConfig">
+        <source>Custom, e.g. 2-10</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbChooseCE">
+        <source>Import content elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbChooseCEHint">
+        <source>Click elements to select them, multiple possible. They will be inserted into the column.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbCEsCountOne">
+        <source>%d element selected</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbCEsCountMany">
+        <source>%d elements selected</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbCEUsed">
+        <source>Already in the grid</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbApply">
+        <source>Apply</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbCancel">
+        <source>Cancel</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_row">
+        <source>Row</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_col">
+        <source>Column</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_marginTitle">
+        <source>Bottom margin: %s</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_marginFrom">
+        <source>from %s</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_marginInherited">
+        <source>inherited from %s</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_marginDrag">
+        <source>Drag the lower edge to change it</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_insertColRight">
+        <source>Add column on the right</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_addRowBelow">
+        <source>Insert new row below</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_configureRow">
+        <source>Configure row</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_moveRowUp">
+        <source>Move row up</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_moveRowDown">
+        <source>Move row down</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_deleteRow">
+        <source>Delete row</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_insertRowIntoCol">
+        <source>Insert row into this column</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_addCeToCol">
+        <source>Insert new content element into the column</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_configureCol">
+        <source>Configure column</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_deleteCol">
+        <source>Delete column</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_editCe">
+        <source>Edit content element</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_insertCeAfter">
+        <source>Insert content element after this one</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_removeCe">
+        <source>Remove content element from the grid</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_previewTitle">
+        <source>Front end preview</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_previewLoading">
+        <source>Loading …</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_previewUnsaved">
+        <source>Current state (including unsaved changes)</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_previewSaved">
+        <source>Saved state</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_previewError">
+        <source>Front end preview not available, showing the grid preview instead.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_previewScaled">
+        <source>scaled to %s %</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_label_templates">
+        <source>Templates</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_tplSave">
+        <source>Save grid as template</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.bt_tplInsert">
+        <source>Insert template</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplSaveHeadline">
+        <source>Save grid as template</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplSaveHint">
+        <source>Only the column structure is saved, content elements are not included.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplTitle">
+        <source>Title</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplDescription">
+        <source>Description (optional)</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplSave">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplInsertHeadline">
+        <source>Insert template</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplMode">
+        <source>How should the template be inserted?</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplModeAppend">
+        <source>Add at the end of the grid</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplModeReplace">
+        <source>Replace the current grid</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplReplaceHint">
+        <source>When replacing, the existing content elements remain in the article and can be added again via "Import content elements".</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.tplInsert">
+        <source>Insert</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_tplTitleMissing">
+        <source>Please enter a title.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_tplSaving">
+        <source>Saving …</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_tplSaved">
+        <source>Template saved.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_tplError">
+        <source>That did not work. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_tplLoading">
+        <source>Loading templates …</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_tplNone">
+        <source>No templates yet. Save a grid with "Save grid as template".</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_tplChoose">
+        <source>Please choose a template.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_tplStructure">
+        <source>Rows: %s · Columns: %s</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

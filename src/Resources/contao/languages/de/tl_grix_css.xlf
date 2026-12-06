@@ -1,55 +1,103 @@
-<?xml version="1.0" ?><xliff version="1.1">
-	<file datatype="php" original="src/Resources/contao/languages/en/tl_article.php" source-language="en" target-language="de">
-	<body>
-		<trans-unit id="tl_article.grixJs">
-			<source>Grix JS</source>
-			<target>Grix JS</target>
-		</trans-unit>
-		<trans-unit id="tl_article.grixToggle.0">
-			<source>Activate Grix</source>
-			<target>Grix aktivieren</target>
-		</trans-unit>
-		<trans-unit id="tl_article.grixToggle.1">
-			<source>Enable the Grix extension for this article</source>
-			<target>Die Erweiterung "Grix" für diesen Artikel aktivieren</target>
-		</trans-unit>
-		<trans-unit id="tl_article.grixListIcon.0">
-			<source>Grix-Grid</source>
-			<target>Grix-Raster</target>
-		</trans-unit>
-		<trans-unit id="tl_article.grixListIcon.1">
-			<source>Edit articles with Grix</source>
-			<target>Artikel mit Grix bearbeiten</target>
-		</trans-unit>
-		<trans-unit id="tl_article.grixHtmlFrontend.0">
-			<source>Grix-Html-Frontend-Output</source>
-			<target>Grix-Html-Frontend-Output</target>
-		</trans-unit>
-		<trans-unit id="tl_article.grixHtmlFrontend.1">
-			<source>The frontend HTML code created by Grix</source>
-			<target>Der von Grix erstellte Frontend-HTML-Code</target>
-		</trans-unit>
-		<trans-unit id="tl_article.CEsUsed.0">
-			<source>Used Content Elements</source>
-			<target>Verwendete Inhaltselemente</target>
-		</trans-unit>
-		<trans-unit id="tl_article.CEsUsed.1">
-			<source>Content Elements used by Grix</source>
-			<target>Von Grix verwendete Inhaltselemente</target>
-		</trans-unit>
-		<trans-unit id="tl_grix_css.published.0">
-			<source>Publish CSS style</source>
-			<target>CSS-Stil veröffentlichen</target>
-		</trans-unit>
-		<trans-unit id="tl_grix_css.published.1">
-			<source>Making the CSS style available in Grix.</source>
-			<target>Den CSS-Stil im Grix-Editor verfügbar machen.</target>
-		</trans-unit>
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/en/tl_grix_css.php" source-language="en" target-language="de">
+    <body>
+      <trans-unit id="tl_grix_css.style_legend">
+        <source>Title</source>
+        <target>Titel</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.css_legend">
+        <source>CSS</source>
+        <target>CSS</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.description_legend">
+        <source>Tooltip info</source>
+        <target>Tooltip-Infos</target>
+      </trans-unit>
       <trans-unit id="tl_grix_css.publish_legend">
         <source>Publish settings</source>
         <target>Veröffentlichung</target>
-      </trans-unit>			
-	</body>
-	</file>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.styleTitle.0">
+        <source>CSS style title</source>
+        <target>Titel des CSS-Stils</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.styleTitle.1">
+        <source>Please enter the title of the CSS style.</source>
+        <target>Bitte geben Sie den Titel des CSS-Stils ein.</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.cssClasses.0">
+        <source>CSS classes</source>
+        <target>CSS-Klassen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.cssClasses.1">
+        <source>Please enter one or more CSS classes, separated by spaces.</source>
+        <target>Bitte geben Sie eine oder mehrere CSS-Klassen ein, jeweils durch ein Leerzeichen getrennt.</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.styleDescription.0">
+        <source>CSS style description</source>
+        <target>Beschreibung des CSS-Stils</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.styleDescription.1">
+        <source>Please enter a short description of the CSS style.</source>
+        <target>Bitte geben Sie eine kurze Beschreibung des CSS-Stils ein.</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.published.0">
+        <source>Publish CSS style</source>
+        <target>CSS-Stil veröffentlichen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.published.1">
+        <source>Offer the CSS style for selection in Grix.</source>
+        <target>Den CSS-Stil in Grix zur Auswahl anbieten.</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.new.0">
+        <source>New CSS style</source>
+        <target>Neuer CSS-Stil</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.new.1">
+        <source>Create a new CSS style</source>
+        <target>Neuen CSS-Stil erstellen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.edit.0">
+        <source>Edit CSS style</source>
+        <target>CSS-Stil bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.edit.1">
+        <source>Edit CSS style ID %s</source>
+        <target>CSS-Stil ID %s bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.copy.0">
+        <source>Duplicate CSS style</source>
+        <target>CSS-Stil duplizieren</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.copy.1">
+        <source>Duplicate CSS style ID %s</source>
+        <target>CSS-Stil ID %s duplizieren</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.delete.0">
+        <source>Delete CSS style</source>
+        <target>CSS-Stil löschen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.delete.1">
+        <source>Delete CSS style ID %s</source>
+        <target>CSS-Stil ID %s löschen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.show.0">
+        <source>CSS style details</source>
+        <target>CSS-Stil anzeigen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.show.1">
+        <source>Show the details of CSS style ID %s</source>
+        <target>Details des CSS-Stils ID %s anzeigen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.toggle.0">
+        <source>Publish/unpublish CSS style</source>
+        <target>CSS-Stil veröffentlichen/unveröffentlichen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_css.toggle.1">
+        <source>Publish/unpublish CSS style ID %s</source>
+        <target>CSS-Stil ID %s veröffentlichen/unveröffentlichen</target>
+      </trans-unit>
+    </body>
+  </file>
 </xliff>
-

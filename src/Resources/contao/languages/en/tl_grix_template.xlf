@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/en/tl_grix_template.php" source-language="en">
+    <body>
+      <trans-unit id="tl_grix_template.title_legend">
+        <source>Title and description</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.title.0">
+        <source>Title</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.title.1">
+        <source>Please enter the title of the template.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.description.0">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.description.1">
+        <source>A short description shown when choosing the template in Grix.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.grixJs.0">
+        <source>Structure</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.grixJs.1">
+        <source>The saved column structure</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.structure">
+        <source>Rows: %s · Columns: %s</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.new.0">
+        <source>New template</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.new.1">
+        <source>Create a new template</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.edit.0">
+        <source>Edit template</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.edit.1">
+        <source>Edit template ID %s</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.copy.0">
+        <source>Duplicate template</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.copy.1">
+        <source>Duplicate template ID %s</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.delete.0">
+        <source>Delete template</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.delete.1">
+        <source>Delete template ID %s</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.show.0">
+        <source>Template details</source>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.show.1">
+        <source>Show the details of template ID %s</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

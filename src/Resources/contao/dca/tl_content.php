@@ -12,8 +12,8 @@ use Contao\DC_Table;
 $GLOBALS['TL_DCA']['tl_content']['config']['onload_callback'][] = array('gp_grix','addGrixJs');
 
 
-// When the CE is saved/submitted
-$GLOBALS['TL_DCA']['tl_content']['config']['onsubmit_callback'][] = array('gp_grix','grixOnCeSubmit');
+// Die Rückkehr nach Grix nach „Speichern und schließen“ übernimmt
+// GeorgPreissl\ContaoGrixBundle\EventListener\GrixRedirectListener.
 
 
 
@@ -53,42 +53,6 @@ class gp_grix extends tl_content
     	};
 
     }
-
-
-
-	/**
-	 * CE has been saved/submitted: 
-	 * Now add the article id as a url parameter and redirect to GrixBE
-	 */
-    public function grixOnCeSubmit(DC_Table $dc)
-    {
-
-    	if (Input::get('grix'))
-    	{
-    		// Only redirect when the save buttons have been pressed
-    		// required to ignore the selection of a ce module 
-    		// if ($this->Input->post('saveNclose') || $this->Input->post('saveNback')) 
-    		if (Input::post('saveNclose') || Input::post('saveNback')) 
-    		{
-	    		if (Input::get('grix')=='edit' || Input::get('grix')=='create' ) 
-	    		{
-					$strCeId = Input::get('id');
-					$strArtId = Input::get('pid');
-				        
-			        // add the tstamp, required!
-					$this->import('Database');
-
-					Database::getInstance()->prepare("UPDATE tl_content SET tstamp=? WHERE id=?")->execute(time(), $strCeId);
-
-		 			// go back to the grix module
-		 			$this->redirect('contao?do=grixbe&id='.$strArtId);
-	    		}
-
-    		}
-	    }
-
-    }
-
 
 }
 

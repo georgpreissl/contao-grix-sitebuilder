@@ -5,7 +5,9 @@ class GrixElement {
 			xs:"",
 			sm:"",
 			md:"",
-			lg:""
+			lg:"",
+			xl:"",
+			xxl:""
 		};	
 		if(dataObj) {	
 			for (const [key, value] of Object.entries(dataObj)) {
@@ -24,7 +26,9 @@ class GrixElement {
 			xs:"12",
 			sm:"12",
 			md:"12",
-			lg:"12"
+			lg:"12",
+			xl:"",
+			xxl:""
 		};
 	
 		this.classes = '';
@@ -55,25 +59,25 @@ class GrixElement {
 			xs:"12",
 			sm:"",
 			md:"",
-			lg:""
+			lg:"",
+			xl:"",
+			xxl:""
 		};
 		this.offset = {
 			xs:"",
 			sm:"",
 			md:"",
-			lg:""
+			lg:"",
+			xl:"",
+			xxl:""
 		};	
-		this.push = {
+		this.order = {
 			xs:"",
 			sm:"",
 			md:"",
-			lg:""
-		};
-		this.pull = {
-			xs:"",
-			sm:"",
-			md:"",
-			lg:""
+			lg:"",
+			xl:"",
+			xxl:""
 		};
 
 	
@@ -90,9 +94,8 @@ class GrixElement {
 		super(dataObj);
 		this.type = 'ce';
 		this.classes = '';
-	
-		this.classes = '';
-		this.elements = [];		
+		// Inhaltselemente enthalten keine weiteren Elemente
+		delete this.elements;
 	  
 	  
 	}

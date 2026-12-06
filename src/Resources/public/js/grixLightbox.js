@@ -1,5 +1,6 @@
 (function($){
-	$(document).ready(function(){
+	// Turbo-kompatibel: GrixLightbox sofort definieren (nicht erst bei document.ready),
+	// damit der Konstruktor existiert, sobald das Init-Skript läuft.
 		
 
 		window.GrixLightbox = function(){
@@ -9,11 +10,34 @@
 
 			// Bind the event handler to the elements
 
+			// aria-checked der Optionen an die Auswahl (Klasse 'selected') anpassen
+			self.syncAria = function(){
+				$('.grix-lb__unitsconf, .grix_lb_class, .grix__lb-ce').each(function(){
+					this.setAttribute('aria-checked', $(this).hasClass('selected') ? 'true' : 'false');
+				});
+
+				// Zähler (CSS-Klassen, Inhaltselemente): data-items nennt die Auswahl-Elemente
+				$('.grix_lb_count').each(function(){
+					var $count = $(this);
+					var n = $($count.data('items') + '.selected').length;
+					$count.text(n ? $count.data(n == 1 ? 'one' : 'many').replace('%d', n) : '');
+				});
+			}
+
 			self.bindEvents = function(){
+
+				// Leertaste wählt eine Option aus (Enter klickt den Link ohnehin)
+				$('.grix-lb__unitsconf').on('keydown', function(e) {
+					if (e.key === ' ' || e.key === 'Spacebar') {
+						e.preventDefault();
+						$(this).trigger('click');
+					}
+				});
 
 				// choose the units config for a row by click
 				$('.grix-lb__unitsconf').click(function(e) {
 					$(this).addClass('selected').siblings().removeClass('selected');
+					self.syncAria();
 
 					// empty then custom input field when a predefined option is selected
 					if(!$(this).hasClass('grix_lb_unitsconf_custom')) {
@@ -28,6 +52,7 @@
 					var val = $(this).val();
 					if ($(this).val() != '') {
 						$(this).parent().addClass('selected').siblings().removeClass('selected');
+						self.syncAria();
 						$(this).parent().data('config',val);
 					};
 					e.preventDefault();
@@ -38,6 +63,7 @@
 					var val = $(this).val();
 					if (val == '') {
 						$(this).parent().removeClass('selected');
+						self.syncAria();
 					};
 					e.preventDefault();
 				});
@@ -69,6 +95,15 @@
 				// select an CE to import it
 				$('.grix_lb').on("click", '.grix__lb-ce', function(event) { 
 					$(this).toggleClass('selected');
+					self.syncAria();
+				});
+
+				// Leertaste/Enter wählt ein Inhaltselement aus bzw. ab
+				$('.grix_lb').on('keydown', '.grix__lb-ce', function(e) {
+					if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') {
+						e.preventDefault();
+						$(this).trigger('click');
+					}
 				});
 				
 				$('.grix_lb_overlay').click(function(e){
@@ -84,12 +119,22 @@
 				// select an css class to apply it
 				$('.grix_lb_class').click(function(e) {
 					$(this).toggleClass('selected');
+					self.syncAria();
+				});
+
+				// Leertaste/Enter schaltet eine CSS-Klasse an bzw. aus
+				$('.grix_lb_class').on('keydown', function(e) {
+					if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') {
+						e.preventDefault();
+						$(this).trigger('click');
+					}
 				});
 				
 				$('#grix_lb_apply').click(function(e){
 
 					// collect the selected unit-configs for a row
-					$('.grix-lb__unitsconf.selected').each(function(i,el){
+					// gewählte Aufteilungen, auch eigene Eingaben
+					$('.grix-lb__unitsconf.selected, .grix_lb_unitsconf_custom.selected').each(function(i,el){
 						var dev = $(el).data('device');
 						self.obCfg.unitsConf[dev] = $(el).data('config');
 					});
@@ -152,11 +197,13 @@
 					var arCols = obClicked.elements;
 					// console.log('arCols: ',arCols);
 
-					var arDevices = ['xs','sm','md','lg'];
+					var arDevices = ['xs','sm','md','lg','xl','xxl'];
 
 					// Mark the choosen units config as selected
 					$('.grix_lb_colmenu').each(function(index, el) {
 						var stUnCfg = obClicked.unitsConf[arDevices[index]];
+						// ohne eigenen Wert (erbt vom kleineren Gerät): nichts vorauswählen
+						if (stUnCfg === '' || stUnCfg === undefined || stUnCfg === null) return;
 						// console.log('stUnCfg: ',stUnCfg);
 
 						var $unConf = $(this).find('*[data-config="'+stUnCfg+'"]');
@@ -164,11 +211,22 @@
 							$unConf.addClass('selected');
 						} else {
 							$(this).find('.grix_lb_unitsconf_custom input').val(stUnCfg);
-							$(this).find('.grix_lb_unitsconf_custom').addClass('selected');
+							$(this).find('.grix_lb_unitsconf_custom').addClass('selected').data('config', stUnCfg);
 						}
 					});
 				};
 
+				// Inhaltselemente kennzeichnen, die schon im Raster stehen
+				var arUsed = (settings.arUsedCEs || []).map(String);
+				$('.grix__lb-ce').each(function(){
+					var $ce = $(this);
+					var used = arUsed.indexOf(String($ce.data('ceid'))) > -1;
+					if ($ce.data('label') === undefined) $ce.data('label', $ce.attr('aria-label') || '');
+					$ce.toggleClass('is-used', used);
+					$ce.attr('aria-label', $ce.data('label') + (used ? ', ' + $ce.find('.grix__lb-ce-used').text() : ''));
+				});
+
+				self.syncAria();
 			}
 
 
@@ -181,7 +239,7 @@
 				};
 
 				// Deselect everything
-				$('.grix-lb__unitsconf').removeClass('selected');
+				$('.grix-lb__unitsconf, .grix_lb_unitsconf_custom').removeClass('selected');
 				$('.grix_lb_class').removeClass('selected');
 				$('.grix__lb-ce').removeClass('selected');
 
@@ -190,6 +248,7 @@
 				});
 
 				$('body').removeClass('grix_lb_active grix_lb_row grix_lb_col');
+				self.syncAria();
 
 			}
 
@@ -201,5 +260,4 @@
 
 		
 		
-	});
 })(jQuery);

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/en/tl_layout.php" source-language="en" target-language="de">
+    <body>
+      <trans-unit id="tl_layout.grix_legend">
+        <source>Grix site builder</source>
+        <target>Grix Sitebuilder</target>
+      </trans-unit>
+      <trans-unit id="tl_layout.grix_load_css.0">
+        <source>Load Grix grid CSS file</source>
+        <target>Grix-Grid-CSS-Datei laden</target>
+      </trans-unit>
+      <trans-unit id="tl_layout.grix_load_css.1">
+        <source>Load the Bootstrap 5 grid CSS and the margin classes included with the Grix extension.</source>
+        <target>Das mit der Erweiterung Grix mitgelieferte Bootstrap-5-Grid und die Abstands-Klassen laden.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

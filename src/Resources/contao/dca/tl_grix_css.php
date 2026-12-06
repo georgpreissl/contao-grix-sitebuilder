@@ -47,18 +47,15 @@ $GLOBALS['TL_DCA']['tl_grix_css'] = array
                 'attributes'          => 'onclick="Backend.getScrollOffset()" accesskey="e"'
             )
         ),
+        // Contao-Standardoperationen. 'toggle' (Feld „published“) ist wie bei den
+        // Inhaltselementen primär und steht daher direkt neben dem Stift.
         'operations' => array
         (
 			'edit',
+			'toggle',
 			'copy',
 			'delete',
-            'show',
-			'toggle' => array
-			(
-				'href'                => 'act=toggle&amp;field=published',
-				'icon'                => 'visible.svg',
-				'showInHeader'        => true
-			),            
+			'show'
         )
     ),
     // Palettes

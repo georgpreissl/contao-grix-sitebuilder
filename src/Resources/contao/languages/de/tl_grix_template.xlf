@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.1">
+  <file datatype="php" original="contao/languages/en/tl_grix_template.php" source-language="en" target-language="de">
+    <body>
+      <trans-unit id="tl_grix_template.title_legend">
+        <source>Title and description</source>
+        <target>Titel und Beschreibung</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.title.0">
+        <source>Title</source>
+        <target>Titel</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.title.1">
+        <source>Please enter the title of the template.</source>
+        <target>Bitte geben Sie den Titel des Templates ein.</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.description.0">
+        <source>Description</source>
+        <target>Beschreibung</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.description.1">
+        <source>A short description shown when choosing the template in Grix.</source>
+        <target>Eine kurze Beschreibung, die bei der Auswahl des Templates in Grix angezeigt wird.</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.grixJs.0">
+        <source>Structure</source>
+        <target>Aufbau</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.grixJs.1">
+        <source>The saved column structure</source>
+        <target>Das gespeicherte Spaltengerüst</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.structure">
+        <source>Rows: %s · Columns: %s</source>
+        <target>Reihen: %s · Spalten: %s</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.new.0">
+        <source>New template</source>
+        <target>Neues Template</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.new.1">
+        <source>Create a new template</source>
+        <target>Neues Template anlegen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.edit.0">
+        <source>Edit template</source>
+        <target>Template bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.edit.1">
+        <source>Edit template ID %s</source>
+        <target>Template ID %s bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.copy.0">
+        <source>Duplicate template</source>
+        <target>Template duplizieren</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.copy.1">
+        <source>Duplicate template ID %s</source>
+        <target>Template ID %s duplizieren</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.delete.0">
+        <source>Delete template</source>
+        <target>Template löschen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.delete.1">
+        <source>Delete template ID %s</source>
+        <target>Template ID %s löschen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.show.0">
+        <source>Template details</source>
+        <target>Template anzeigen</target>
+      </trans-unit>
+      <trans-unit id="tl_grix_template.show.1">
+        <source>Show the details of template ID %s</source>
+        <target>Details des Templates ID %s anzeigen</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
