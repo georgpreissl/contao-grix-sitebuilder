@@ -72,8 +72,6 @@ $GLOBALS['TL_HOOKS']['compileArticle'][] = array('GeorgPreissl\ContaoGrixBundle\
 $GLOBALS['TL_HOOKS']['parseBackendTemplate'][] = array('GeorgPreissl\ContaoGrixBundle\Classes\GrixHooks', 'myParseBackendTemplate');
 
 // Ajax save function
-$GLOBALS['TL_HOOKS']['executePreActions'][] = array('GeorgPreissl\ContaoGrixBundle\Classes\GrixHooks', 'grixPreAction');
-$GLOBALS['TL_HOOKS']['executePostActions'][] = array('GeorgPreissl\ContaoGrixBundle\Classes\GrixHooks', 'grixPostAction');
 
 
 

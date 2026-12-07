@@ -10,8 +10,11 @@ use Contao\CoreBundle\Routing\ContentUrlGenerator;
 use Contao\CoreBundle\Security\ContaoCorePermissions;
 use Contao\CoreBundle\Security\DataContainer\ReadAction;
 use Contao\CoreBundle\Security\DataContainer\UpdateAction;
+use Contao\ContentModel;
+use Contao\Controller;
 use Contao\PageModel;
 use Contao\StringUtil;
+use Contao\System;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -216,6 +219,177 @@ class GrixController
         $affectedRows = $this->connection->update('tl_article', ['grixJs' => $grixJs], ['id' => $article['id']]);
 
         return new JsonResponse(['data' => $affectedRows, 'status' => 'OK']);
+    }
+
+    /**
+     * Sichtbarkeit von Inhaltselementen eines Artikels (invisible, start, stop),
+     * z. B. nach dem Ein-/Ausblenden im Grix-Editor.
+     */
+    public function ceStatus(Request $request): JsonResponse
+    {
+        $article = $this->getArticle($request, false);
+        $ids = array_values(array_filter(array_map('intval', (array) $request->request->all('ids'))));
+
+        if ([] === $ids) {
+            return new JsonResponse(['data' => [], 'status' => 'OK']);
+        }
+
+        // auch Inhaltselemente anderer Artikel (importiert), sofern der User diese lesen darf
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT id, pid, invisible, start, stop FROM tl_content WHERE ptable = 'tl_article' AND id IN (?)",
+            [$ids],
+            [\Doctrine\DBAL\ArrayParameterType::INTEGER],
+        );
+
+        $data = [];
+        $readable = [(int) $article['id'] => true];
+
+        foreach ($rows as $row) {
+            $pid = (int) $row['pid'];
+
+            if (!isset($readable[$pid])) {
+                $readable[$pid] = $this->canRead($pid);
+            }
+
+            if (!$readable[$pid]) {
+                continue;
+            }
+
+            $data[(int) $row['id']] = [
+                'pid' => $pid,
+                'invisible' => (bool) $row['invisible'],
+                'start' => (int) $row['start'],
+                'stop' => (int) $row['stop'],
+            ];
+        }
+
+        return new JsonResponse(['data' => $data, 'status' => 'OK']);
+    }
+
+    /**
+     * Inhaltselemente eines (anderen) Artikels für den Dialog „Inhaltselemente
+     * importieren“: ID, Typ, Bezeichnung, Backend-Vorschau und Sichtbarkeit.
+     */
+    public function articleCes(Request $request): JsonResponse
+    {
+        $this->getArticle($request, false);
+        $sourceId = (int) $request->request->get('sourceId');
+
+        if (!$this->canRead($sourceId)) {
+            throw new AccessDeniedHttpException('Not allowed to read article ID '.$sourceId.'.');
+        }
+
+        $this->framework->initialize();
+        System::loadLanguageFile('default');
+
+        $data = [];
+        $models = ContentModel::findBy(['pid=?', 'ptable=?'], [$sourceId, 'tl_article'], ['order' => 'sorting']);
+
+        if (null !== $models) {
+            foreach ($models as $model) {
+                // lesbarer Name des Elementtyps, sonst der technische Typ
+                $label = $GLOBALS['TL_LANG']['CTE'][$model->type] ?? null;
+                $label = \is_array($label) ? ($label[0] ?? null) : $label;
+
+                $data[] = [
+                    'id' => (int) $model->id,
+                    'pid' => (int) $model->pid,
+                    'type' => (string) $model->type,
+                    'label' => \is_string($label) && '' !== $label ? $label : (string) $model->type,
+                    'html' => Controller::getContentElement($model, 'main'),
+                    'invisible' => (bool) $model->invisible,
+                    'start' => (int) $model->start,
+                    'stop' => (int) $model->stop,
+                ];
+            }
+        }
+
+        return new JsonResponse(['data' => $data, 'status' => 'OK']);
+    }
+
+    /**
+     * Artikel für die Suche im Dialog „Inhaltselemente importieren“: alle Artikel mit
+     * Inhaltselementen, die der User lesen darf (dazu immer der aktuelle Artikel),
+     * in der Reihenfolge des Seitenbaums, jeweils mit dem Pfad der Seite.
+     */
+    public function articles(Request $request): JsonResponse
+    {
+        $current = $this->getArticle($request, false);
+
+        // Seitenbaum: Reihenfolge und Pfad (Startpunkt › … › Seite)
+        $pages = $this->connection->fetchAllAssociative('SELECT id, pid, title FROM tl_page ORDER BY pid, sorting');
+        $children = [];
+        $titles = [];
+
+        foreach ($pages as $page) {
+            $children[(int) $page['pid']][] = (int) $page['id'];
+            $titles[(int) $page['id']] = (string) $page['title'];
+        }
+
+        $order = [];
+        $paths = [];
+        $walk = static function (int $pid, array $path) use (&$walk, &$order, &$paths, $children, $titles): void {
+            foreach ($children[$pid] ?? [] as $id) {
+                $order[$id] = \count($order);
+                $paths[$id] = [...$path, $titles[$id]];
+                $walk($id, $paths[$id]);
+            }
+        };
+        $walk(0, []);
+
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT a.*, (SELECT COUNT(*) FROM tl_content c WHERE c.pid = a.id AND c.ptable = 'tl_article') AS grix_ces FROM tl_article a",
+        );
+
+        $data = [];
+
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            $isCurrent = $id === (int) $current['id'];
+
+            $ces = (int) $row['grix_ces'];
+            unset($row['grix_ces']);
+
+            if (!$isCurrent && $ces < 1) {
+                continue;
+            }
+
+            if (!$isCurrent && !$this->security->isGranted(ContaoCorePermissions::DC_PREFIX.'tl_article', new ReadAction('tl_article', $row))) {
+                continue;
+            }
+
+            $pid = (int) $row['pid'];
+
+            $data[] = [
+                'id' => $id,
+                'title' => (string) $row['title'],
+                'path' => implode(' › ', $paths[$pid] ?? []),
+                'ces' => $ces,
+                'current' => $isCurrent,
+                '_sort' => [$order[$pid] ?? PHP_INT_MAX, (int) $row['sorting']],
+            ];
+        }
+
+        usort($data, static fn (array $a, array $b): int => $a['_sort'] <=> $b['_sort']);
+
+        foreach ($data as &$article) {
+            unset($article['_sort']);
+        }
+
+        return new JsonResponse(['data' => $data, 'status' => 'OK']);
+    }
+
+    /**
+     * Darf der User den Artikel lesen?
+     */
+    private function canRead(int $articleId): bool
+    {
+        $article = $this->connection->fetchAssociative('SELECT * FROM tl_article WHERE id = ?', [$articleId]);
+
+        return false !== $article && $this->security->isGranted(
+            ContaoCorePermissions::DC_PREFIX.'tl_article',
+            new ReadAction('tl_article', $article),
+        );
     }
 
     /**

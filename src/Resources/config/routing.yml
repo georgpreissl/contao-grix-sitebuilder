@@ -9,6 +9,13 @@ grix.save:
         _scope: backend
     methods: [POST]
 
+grix.ce_status:
+    path: '%contao.backend.route_prefix%/grix/ce-status'
+    defaults:
+        _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::ceStatus
+        _scope: backend
+    methods: [POST]
+
 grix.load:
     path: '%contao.backend.route_prefix%/grix/load'
     defaults:
@@ -41,5 +48,19 @@ grix.template_save:
     path: '%contao.backend.route_prefix%/grix/template/save'
     defaults:
         _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::templateSave
+        _scope: backend
+    methods: [POST]
+
+grix.article_ces:
+    path: '%contao.backend.route_prefix%/grix/article-ces'
+    defaults:
+        _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::articleCes
+        _scope: backend
+    methods: [POST]
+
+grix.articles:
+    path: '%contao.backend.route_prefix%/grix/articles'
+    defaults:
+        _controller: GeorgPreissl\ContaoGrixBundle\Controller\GrixController::articles
         _scope: backend
     methods: [POST]

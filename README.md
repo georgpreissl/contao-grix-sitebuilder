@@ -35,6 +35,7 @@ Grix vereinfacht das Erstellen und Bearbeiten von rasterbasierten Seiteninhalten
 * Breite, Versatz, Reihenfolge und Abstand unterhalb sind mit wenigen Klicks einstellbar – getrennt für die sechs Breakpoints von Bootstrap 5
 * Inhaltselemente können per Drag & Drop zwischen Spalten und Reihen verschoben werden
 * Bereits erstellte Inhaltselemente des Artikels können in eine Spalte importiert werden
+* Inhaltselemente direkt im Raster ein-/ausblenden, duplizieren, als Alias mehrfach einsetzen oder löschen
 * Reihen und Spalten können eigene CSS-Stile (CSS-Klassen) erhalten
 * **Grix-Templates:** Spaltenraster speichern und in andere Artikel einfügen
 * **Frontend-Vorschau** direkt im Editor – auch für den noch nicht gespeicherten Stand und in der Breite des gewählten Ausgabegeräts
@@ -78,7 +79,7 @@ Wird Grix in den Artikel-Einstellungen wieder deaktiviert, gibt der Artikel sein
 
 ## Der Grix-Editor
 
-Der Editor besteht aus der **Werkzeugleiste** oben und dem **Raster** darunter.
+Der Editor besteht aus der **Werkzeugleiste** oben und dem **Raster** darunter. Darüber zeigt der Breadcrumb-Pfad wie bei der normalen Artikel-Bearbeitung, wo der Artikel liegt (z. B. „Artikel › … › Start › Grix“); die Einträge führen zur Artikelliste, zur Seite bzw. zur Elementliste des Artikels.
 
 Im Raster sind die drei Ebenen deutlich unterschieden:
 
@@ -123,7 +124,7 @@ Welche Eigenschaften zur Verfügung stehen:
 * **Versatz:** Abstand links in Zwölfteln (0–11).
 * **Reihenfolge:** ändert die sichtbare Reihenfolge der Spalten einer Reihe, ohne sie zu verschieben – z. B. damit auf dem Smartphone das Bild unter dem Text steht, auf dem Desktop aber links davon. Mögliche Werte: **Erste**, 0 bis 5, **Letzte**. Spalten werden aufsteigend angeordnet; Spalten ohne Wert zählen als 0. Im Raster ist die Reihenfolge für das gewählte Ausgabegerät sofort zu sehen.
 
-**Kopieren:** Erstellt eine Kopie des ausgewählten Elements mit allen enthaltenen Reihen, Spalten und Inhaltselementen und fügt sie direkt dahinter ein. Sind mehrere Elemente ausgewählt, wird jedes kopiert. Kopierte Inhaltselemente sind keine neuen Elemente, sondern verweisen auf dasselbe Inhaltselement – es erscheint dann zweimal im Raster. Tastenkürzel: Strg/Cmd + D.
+**Kopieren:** Erstellt eine Kopie des ausgewählten Elements mit allen enthaltenen Reihen, Spalten und Inhaltselementen und fügt sie direkt dahinter ein. Sind mehrere Elemente ausgewählt, wird jedes kopiert. Kopierte Inhaltselemente sind keine neuen Elemente, sondern verweisen als [Alias](#alias-anlegen) auf dasselbe Inhaltselement – es erscheint dann zweimal im Raster. Ein einzelnes Inhaltselement als eigenständige Kopie bekommt man über [„Duplizieren“](#duplizieren) im Menü „⋯“. Tastenkürzel: Strg/Cmd + D.
 
 
 ## Ausgabegeräte (Breakpoints)
@@ -186,28 +187,40 @@ Die einzige Reihe eines Rasters kann nicht gelöscht oder verschoben werden.
 * Spalte konfigurieren (CSS-Stile und Inhaltselemente importieren, siehe unten)
 * Spalte löschen (die einzige Spalte einer Reihe kann nicht gelöscht werden)
 
-### Inhaltselement (Kopfzeile, von links nach rechts)
-* Inhaltselement bearbeiten
-* Neues Inhaltselement danach einfügen
-* Inhaltselement aus dem Raster entfernen – es wird nur aus dem Raster genommen, nicht gelöscht, und kann über „Inhaltselemente importieren“ wieder eingefügt werden
+### Inhaltselement (Kopfzeile)
+Wie in der Contao-Elementliste sind nur die häufigsten Aktionen direkt sichtbar:
+* **Bearbeiten** (Stift)
+* **Ein- bzw. ausblenden** (Auge, wirkt sofort)
+* **Weitere Aktionen** (⋯) – öffnet ein Menü mit:
+  * **Neu danach** – neues Inhaltselement direkt dahinter anlegen
+  * **Duplizieren** – legt eine eigenständige Kopie als neues Inhaltselement an (wie „Duplizieren“ in Contao) und fügt sie direkt dahinter ins Raster ein. Grix speichert dabei das Raster und lädt die Seite neu.
+  * **Alias anlegen** – fügt *dasselbe* Inhaltselement ein weiteres Mal direkt dahinter ein. Es entsteht kein neues Element: Änderungen daran wirken an allen Stellen. Praktisch z. B., wenn dasselbe Icon oder derselbe Hinweis an mehreren Stellen stehen soll. Inhaltselemente, die mehrfach im Raster stehen, tragen eine kleine Markierung wie „2×“.
+  * **Entfernen** – das Element wird nur aus dem Raster genommen, nicht gelöscht, und kann über „Inhaltselemente importieren“ wieder eingefügt werden.
+  * **Löschen** – löscht das Inhaltselement nach einer Rückfrage aus dem Artikel und entfernt alle seine Vorkommen (auch Aliase) aus dem Raster; das Raster wird dabei gespeichert. Gelöschte Elemente lassen sich in Contao unter „Wiederherstellen“ zurückholen (danach über „Inhaltselemente importieren“ wieder ins Raster einfügen).
+
+Das Menü lässt sich auch mit der Tastatur bedienen: ↑/↓ wählen, Enter ausführen, Esc schließen.
 
 
 ## Konfigurieren: Spaltenaufteilung, CSS-Stile, Inhaltselemente importieren
 
-Über „Reihe konfigurieren“ bzw. „Spalte konfigurieren“ öffnet sich ein Dialog. Die Auswahl wird mit **„Anwenden“** übernommen.
+Über „Reihe konfigurieren“ bzw. „Spalte konfigurieren“ öffnet sich ein Dialog mit Tabs – bei Reihen „Spaltenaufteilung“ und „CSS-Klassen“, bei Spalten „CSS-Klassen“ und „Inhaltselemente importieren“. Grix öffnet jeweils den zuletzt benutzten Tab; die Zahl an einem Tab zeigt, wie viel dort ausgewählt ist. **„Anwenden“** übernimmt die Auswahl aller Tabs.
 
 **Spaltenaufteilung (nur Reihen):** Für jedes Ausgabegerät eine Aufteilung anklicken (z. B. 12, 6-6, 4-8, 2-8-2) oder im Feld „Eigene“ eingeben, z. B. `2-10`. Die Summe ergibt die Spaltenbreiten in Zwölfteln.
 
 **CSS-Stile (Reihen und Spalten):** Alle veröffentlichten CSS-Stile aus [„Grix CSS“](#grix-css) stehen als Checkboxen zur Auswahl; mehrere sind möglich. Die gewählten CSS-Klassen werden im Frontend an die Reihe bzw. Spalte angehängt.
 
-**Inhaltselemente importieren (nur Spalten):** Zeigt alle Inhaltselemente des Artikels als Karten. Elemente, die bereits im Raster stehen, sind mit „Bereits im Raster“ gekennzeichnet. Mehrere Elemente können ausgewählt werden; sie werden in die Spalte eingefügt.
+**Inhaltselemente importieren (nur Spalten):** Zeigt alle Inhaltselemente des Artikels als Karten. Elemente, die bereits im Raster stehen, sind mit „Bereits im Raster“ gekennzeichnet. Mehrere Elemente können ausgewählt werden; sie werden in die Spalte eingefügt. Über das Suchfeld **„Inhaltselemente aus“** lassen sich auch Inhaltselemente anderer Artikel einfügen: Ein Klick zeigt „Dieser Artikel“, die zuletzt verwendeten und alle Artikel (in der Reihenfolge des Seitenbaums, mit Seitenpfad); Tippen filtert nach Artikel- und Seitentitel oder ID. Bedienung auch mit ↑/↓, Enter und Esc. Beim nächsten Öffnen des Dialogs sind wieder die Elemente dieses Artikels zu sehen. Sie bleiben in ihrem Artikel und werden hier nur angezeigt (wie ein [Alias](#alias-anlegen)); im Menü „⋯“ fehlt bei ihnen daher „Löschen“, und „Duplizieren“ legt die Kopie in diesem Artikel an.
 
 
 ## Inhaltselemente anlegen, bearbeiten und verschieben
 
-**Neues Inhaltselement:** Über das Plus-Icon einer Spalte („Neues Inhaltselement in die Spalte einfügen“) oder eines Inhaltselements („Inhaltselement danach einfügen“). Grix speichert dabei zuerst den aktuellen Stand des Rasters und öffnet dann die gewohnte Contao-Eingabemaske. Nach **„Speichern und schließen“** steht das neue Element an der gewählten Stelle im Raster und man kehrt in den Grix-Editor zurück.
+**Neues Inhaltselement:** Über das Plus-Icon einer Spalte („Neues Inhaltselement in die Spalte einfügen“) oder im Menü „⋯“ eines Inhaltselements („Neu danach“). Grix speichert dabei zuerst den aktuellen Stand des Rasters und öffnet dann die gewohnte Contao-Eingabemaske. Nach **„Speichern und schließen“** steht das neue Element an der gewählten Stelle im Raster und man kehrt in den Grix-Editor zurück.
 
 **Bearbeiten:** Über das Stift-Icon des Inhaltselements. Auch hier führen „Speichern und schließen“ und der Zurück-Pfeil der Eingabemaske in den Grix-Editor zurück.
+
+<a id="duplizieren"></a>**Duplizieren und Alias anlegen:** Im Menü „⋯“ eines Inhaltselements. „Duplizieren“ legt ein neues, eigenständiges Inhaltselement an; <a id="alias-anlegen"></a>„Alias anlegen“ setzt dasselbe Inhaltselement ein weiteres Mal ins Raster (siehe [Menü des Inhaltselements](#inhaltselement-kopfzeile)).
+
+**Ein- und ausblenden:** Das Auge im Menü eines Inhaltselements blendet es ein oder aus – wie das Auge in der Contao-Elementliste und mit sofortiger Wirkung (nicht erst mit „Speichern“). Ausgeblendete Inhaltselemente erscheinen im Raster blass mit dem Hinweis „Ausgeblendet“; ebenso Elemente, die über „Anzeigen ab/bis“ noch nicht oder nicht mehr sichtbar sind („Sichtbar ab …“, „Abgelaufen am …“). Auch im Dialog „Inhaltselemente importieren“ ist der Status zu sehen.
 
 **Verschieben:** Ein Inhaltselement mit gedrückter Maustaste an die gewünschte Stelle ziehen – innerhalb einer Spalte, in eine andere Spalte oder in eine andere Reihe. Ein grün gestrichelter Platz in der Größe des Elements zeigt, wo es eingefügt wird; die Spalte, in die es kommt, ist grün umrandet.
 
@@ -252,7 +265,7 @@ Die Vorschau verwendet die Contao-Vorschau (`preview.php`). In lokalen Entwicklu
 
 ## Tastaturkürzel
 
-Die Kürzel wirken nicht, solange in einem Eingabefeld geschrieben wird oder ein Dialog geöffnet ist.
+Die Kürzel wirken nicht, solange in einem Eingabefeld geschrieben wird, ein Dialog oder das Menü „⋯“ geöffnet ist.
 
 | Taste | Funktion |
 |---|---|

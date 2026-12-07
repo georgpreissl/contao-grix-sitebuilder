@@ -143,67 +143,30 @@ class GrixHooks extends Backend {
 	    {
 	        $strBuffer = str_replace('<body id="top" class="', '<body id="top" class="grix_active grix_xs grix_sm grix_md grix_lg ', $strBuffer);
 
+	        // Breadcrumb-Pfad wie bei der normalen Artikel-Bearbeitung statt der
+	        // Überschrift „Grix“ (siehe GrixBreadcrumbListener). Contao gibt den
+	        // Breadcrumb nur für DC_Table-Module selbst aus.
+	        $strBuffer = preg_replace_callback(
+	            '#<h1 id="main_headline">.*?</h1>#s',
+	            static function (array $matches): string {
+	                try {
+	                    $strBreadcrumb = System::getContainer()->get('twig')->render('@Contao/backend/data_container/breadcrumb.html.twig');
+	                } catch (\Throwable) {
+	                    return $matches[0];
+	                }
+
+	                return trim($strBreadcrumb) === '' ? $matches[0] : '<nav id="main_breadcrumb">' . $strBreadcrumb . '</nav>';
+	            },
+	            $strBuffer,
+	            1
+	        ) ?? $strBuffer;
+
 	        // Turbo: Grix-Seite nicht cachen. Sonst würde beim Zurück-Navigieren eine
 	        // veraltete Momentaufnahme (mit altem Grid-Stand) wiederhergestellt.
 	        $strBuffer = str_replace('</head>', '<meta name="turbo-cache-control" content="no-cache">' . "\n</head>", $strBuffer);
 	    }
 	    return $strBuffer;          
 	}
-
-
-
-
-    public function grixPreAction($strAction)
-    {
-    }
-
-
-
-
-    public function grixPostAction($strAction, $dc)
-    {
-        	// $dc->table  ... is 'tl_article'!
-        	// $dc->id     ... is the id of the current edited article
- 
-
- 		// load the content elements in the grix lightbox
-
-        if ($strAction == 'loadGrixCEs')
-        {
-
-        	$id = (int) Input::post('id');
-
-			// nur Artikel, die der User lesen darf
-			GrixPermission::checkArticle($id);
-
-			$html = '';
-			$objCte = ContentModel::findPublishedByPidAndTable($id, 'tl_article');
-
-			if ($objCte !== null)
-			{
-				$html = "<ul>";
-			 	while ($objCte->next())
-				{
-					$objRow = $objCte->current();
-					$strBuffer = Controller::getContentElement($objRow, "main");
-
-					$html .= "<li class='grix_lb_ce' data-ceid='".$objCte->id."' >";
-					$html .= "<div class='grix_lb_ce_inner' id='grixce_".$objCte->id."' >";
-					$html .= $strBuffer;
-					$html .= "</div>";
-					$html .= "</li>";
-				}
-				$html .= "</ul>";
-			}
-
-			echo json_encode(array 
-			( 
-			    'content'    => $html, 
-			    'token'      => $this->getRequestToken() 
-			));  
-            exit; 
-        }  
-    }
 
 
 

@@ -8,11 +8,8 @@ use Contao\DC_Table;
 
 
 
-// When the CE editor is loaded
-$GLOBALS['TL_DCA']['tl_content']['config']['onload_callback'][] = array('gp_grix','addGrixJs');
-
-
-// Die Rückkehr nach Grix nach „Speichern und schließen“ übernimmt
+// Einfügen neu angelegter Inhaltselemente ins Raster und die Rückkehr nach Grix
+// nach „Speichern und schließen“ übernimmt
 // GeorgPreissl\ContaoGrixBundle\EventListener\GrixRedirectListener.
 
 

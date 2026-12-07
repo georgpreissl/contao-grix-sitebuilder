@@ -38,3 +38,14 @@ services:
             - '@database_connection'
         tags:
             - { name: contao.migration }
+
+    GeorgPreissl\ContaoGrixBundle\EventListener\GrixBreadcrumbListener:
+        arguments:
+            - '@security.helper'
+            - '@contao.data_container.dca_url_analyzer'
+            - '@request_stack'
+            - '@router'
+            - '@translator'
+        tags:
+            # nach Contaos BackendBreadcrumbListener (Priorität 0)
+            - { name: kernel.event_listener, event: contao.backend_menu_build, priority: -10 }

@@ -171,7 +171,7 @@
 
 	<ul class="grix_celist">
 		<?php foreach ($this->ces as $arrCE) : ?>
-			<li class='grix_ce' id='grixce_<?= $arrCE["id"] ?>' data-ceid='<?= $arrCE["id"] ?>' data-label="<?= htmlspecialchars($arrCE['label'] ?? $arrCE['type'], ENT_QUOTES, 'UTF-8') ?>" >
+			<li class='grix_ce' id='grixce_<?= $arrCE["id"] ?>' data-ceid='<?= $arrCE["id"] ?>' data-pid="<?= (int) ($arrCE['pid'] ?? 0) ?>" data-label="<?= htmlspecialchars($arrCE['label'] ?? $arrCE['type'], ENT_QUOTES, 'UTF-8') ?>" data-invisible="<?= !empty($arrCE['invisible']) ? '1' : '0' ?>" data-start="<?= (int) ($arrCE['start'] ?? 0) ?>" data-stop="<?= (int) ($arrCE['stop'] ?? 0) ?>">
 				<?= $arrCE["html"] ?>
 			</li>
 		<?php endforeach; ?>
@@ -197,33 +197,17 @@
 
 
 
-	<div class="grix_lb">
-
-		<div class="grix_lb_overlay">
-		</div>
+	<?php /* Dialog „Reihe/Spalte konfigurieren“. data-for: für welche Typen ein Bereich gilt,
+	         grixLightbox.js blendet die übrigen mit dem Attribut hidden aus. */ ?>
+	<dialog class="grix_lb" id="grix_lb" data-article="<?= (int) $this->id ?>">
 
 		<div class="grix_lb_content">
+			<div class="grix_lb_tabs" role="tablist" hidden></div>
 			<div class="grix_lb_inner">
 				<?php 
 				// dump($this->classes);
 				?>
-				<?php if(!empty($this->classes)) : ?>
-					<div class="grix_lb_section grix_lb_classes">
-						<h1 class="ghl" id="grix_lb_classes_hl"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseClasses'] ?></h1>
-						<p class="grix_lb_hint"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseClassesHint'] ?></p>
-						<ul class="grix__lb-css-list" role="group" aria-labelledby="grix_lb_classes_hl">
-							<?php foreach ($this->classes as $arrClass) : ?>
-								<li data-alias="<?= htmlspecialchars((string) $arrClass['alias'], ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars((string) $arrClass['description'], ENT_QUOTES, 'UTF-8') ?>" class="grix_lb_class" role="checkbox" aria-checked="false" tabindex="0">
-									<span class="grix_lb_class__box" aria-hidden="true"></span>
-									<span class="grix_lb_class__name"><?= htmlspecialchars((string) $arrClass['name'], ENT_QUOTES, 'UTF-8') ?></span>
-								</li>
-							<?php endforeach; ?>
-						</ul>
-						<p class="grix_lb_count" aria-live="polite" data-items=".grix_lb_class" data-one="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbClassesCountOne'], ENT_QUOTES, 'UTF-8') ?>" data-many="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbClassesCountMany'], ENT_QUOTES, 'UTF-8') ?>"></p>
-					</div>
-				<?php endif; ?>
-
-				<div class="grix_lb_section grix_lb_bootstrap">
+				<div class="grix_lb_section grix_lb_bootstrap" data-for="row" data-tab="lbTabColumns" data-tab-label="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbTabColumns'], ENT_QUOTES, 'UTF-8') ?>">
 					<h1 class="ghl" ><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseConfig'] ?></h1>
 					<p class="grix_lb_hint"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseConfigHint'] ?></p>
 					<div class="grix_lb_unitsconf_wrap">
@@ -245,29 +229,45 @@
 					</div>
 				</div>
 
-				<div class="grix_lb_section grix_lb_overview">
+				<?php if(!empty($this->classes)) : ?>
+					<div class="grix_lb_section grix_lb_classes" data-for="row col" data-tab="lbTabClasses" data-tab-label="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbTabClasses'], ENT_QUOTES, 'UTF-8') ?>">
+						<h1 class="ghl" id="grix_lb_classes_hl"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseClasses'] ?></h1>
+						<p class="grix_lb_hint"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseClassesHint'] ?></p>
+						<ul class="grix__lb-css-list" role="group" aria-labelledby="grix_lb_classes_hl">
+							<?php foreach ($this->classes as $arrClass) : ?>
+								<li data-alias="<?= htmlspecialchars((string) $arrClass['alias'], ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars((string) $arrClass['description'], ENT_QUOTES, 'UTF-8') ?>" class="grix_lb_class" role="checkbox" aria-checked="false" tabindex="0">
+									<span class="grix_lb_class__box" aria-hidden="true"></span>
+									<span class="grix_lb_class__name"><?= htmlspecialchars((string) $arrClass['name'], ENT_QUOTES, 'UTF-8') ?></span>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+						<p class="grix_lb_count" aria-live="polite" data-items=".grix_lb_class" data-one="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbClassesCountOne'], ENT_QUOTES, 'UTF-8') ?>" data-many="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbClassesCountMany'], ENT_QUOTES, 'UTF-8') ?>"></p>
+					</div>
+				<?php endif; ?>
+
+				<div class="grix_lb_section grix_lb_overview" data-for="col" data-tab="lbTabCEs" data-tab-label="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbTabCEs'], ENT_QUOTES, 'UTF-8') ?>">
 					<h1 class="ghl" id="grix_lb_ces_hl"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseCE'] ?></h1>
 					<p class="grix_lb_hint"><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseCEHint'] ?></p>
 
-					<?php if(1 == 0) : ?>
-						<?php if(!empty($this->allArticles)) : ?>
-							<div class="grix_lb_articles">
-								<span><?= $GLOBALS['TL_LANG']['tl_grix']['lbChooseArticle'] ?></span>
-								<select> 
-									<?php foreach ($this->allArticles as $t => $group): ?>
-										<optgroup label="<?= $t ?>">
-											<?php foreach ($group as $key => $value): ?>
-												<option value="<?= $key ?>"><?= $value ?></option>
-											<?php endforeach; ?>
-										</optgroup>
-									<?php endforeach; ?>
-								</select>
-							</div>
-						<?php endif; ?>
-					<?php endif; ?>
+					<div class="grix_lb_articles grix-combo"
+						data-current="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbArticleCurrent'], ENT_QUOTES, 'UTF-8') ?>"
+						data-recent="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbArticleRecent'], ENT_QUOTES, 'UTF-8') ?>"
+						data-all="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbArticleAll'], ENT_QUOTES, 'UTF-8') ?>"
+						data-hits="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbArticleHits'], ENT_QUOTES, 'UTF-8') ?>"
+						data-none="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbArticleNoResults'], ENT_QUOTES, 'UTF-8') ?>"
+						data-ce-one="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbArticleCeOne'], ENT_QUOTES, 'UTF-8') ?>"
+						data-ce-many="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbArticleCeMany'], ENT_QUOTES, 'UTF-8') ?>"
+						data-more="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbArticleMore'], ENT_QUOTES, 'UTF-8') ?>"
+						data-empty="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCEsNone'], ENT_QUOTES, 'UTF-8') ?>">
+						<label for="grix_lb_article_search"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbChooseArticle'], ENT_QUOTES, 'UTF-8') ?></label>
+						<div class="grix-combo__field">
+							<input type="text" id="grix_lb_article_search" class="tl_text" role="combobox" aria-expanded="false" aria-controls="grix_lb_article_list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbArticleSearch'], ENT_QUOTES, 'UTF-8') ?>">
+							<ul class="grix-combo__list" id="grix_lb_article_list" role="listbox" hidden></ul>
+						</div>
+					</div>
 
 					<div class="grix__lb-section grix-lb-section-ce">
-						<ul class="grix__lb-ce-list" role="group" aria-labelledby="grix_lb_ces_hl">
+						<ul class="grix__lb-ce-list" role="group" aria-labelledby="grix_lb_ces_hl" data-used-text="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCEUsed'], ENT_QUOTES, 'UTF-8') ?>">
 							<?php foreach ($this->ces as $arrCE) : ?>
 								<li class="grix__lb-ce" data-ceid="<?= (int) $arrCE['id'] ?>" role="checkbox" aria-checked="false" tabindex="0" aria-label="<?= htmlspecialchars($arrCE['label'] ?? $arrCE['type'], ENT_QUOTES, 'UTF-8') ?>, ID <?= (int) $arrCE['id'] ?>">
 									<div class="grix__lb-ce-header" title="<?= htmlspecialchars(($arrCE['label'] ?? $arrCE['type']) . (($arrCE['label'] ?? $arrCE['type']) !== $arrCE['type'] ? ' (' . $arrCE['type'] . ')' : '') . ' · ID ' . (int) $arrCE['id'], ENT_QUOTES, 'UTF-8') ?>">
@@ -278,9 +278,11 @@
 										<?= $arrCE["html"] ?>
 									</div>
 									<span class="grix__lb-ce-used"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCEUsed'], ENT_QUOTES, 'UTF-8') ?></span>
+									<span class="grix__lb-ce-state"></span>
 								</li>
 							<?php endforeach; ?>
 						</ul>
+						<p class="grix_lb_ces_empty" hidden><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCEsNone'], ENT_QUOTES, 'UTF-8') ?></p>
 						<p class="grix_lb_count" aria-live="polite" data-items=".grix__lb-ce" data-one="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCEsCountOne'], ENT_QUOTES, 'UTF-8') ?>" data-many="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCEsCountMany'], ENT_QUOTES, 'UTF-8') ?>"></p>
 					</div>
 					
@@ -291,11 +293,11 @@
 
 
 			<div class="grix_lb_footer">
-				<a title="<?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbApply'], ENT_QUOTES, 'UTF-8') ?>" id="grix_lb_apply" class="button primary"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbApply'], ENT_QUOTES, 'UTF-8') ?></a>
-				<a title="<?= $GLOBALS['TL_LANG']['tl_grix']['lbCancel'] ?>" class="button grix_lb_cancel"><?= $GLOBALS['TL_LANG']['tl_grix']['lbCancel'] ?></a>
+				<button type="button" id="grix_lb_apply" class="button primary"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbApply'], ENT_QUOTES, 'UTF-8') ?></button>
+				<button type="button" class="button grix_lb_cancel"><?= htmlspecialchars($GLOBALS['TL_LANG']['tl_grix']['lbCancel'], ENT_QUOTES, 'UTF-8') ?></button>
 			</div>
 		</div>
-	</div>
+	</dialog>
 
 
 	<!-- Dialog: aktuelles Raster als Template speichern -->

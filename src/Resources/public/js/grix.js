@@ -63,11 +63,11 @@
         const $body = $('body');
 
         // Zustand des Editors
-        let boLbActive = false;         // Lightbox geöffnet
         let obData = obCfg.data;        // Rasterdaten („Alles löschen“ ersetzt sie)
         let arCEsUsed = obCfg.CEsUsed;  // IDs der Inhaltselemente im Raster
         let arAct = [];                 // ausgewählte Elemente
         let device = 'lg';              // aktuelle Geräteansicht
+        let obCeCount = {};             // Anzahl je Inhaltselement im Raster (Alias-Hinweis)
 
 
         this.init = function() {
@@ -414,12 +414,12 @@
 
             $(document).off('keydown.grix').on('keydown.grix', function(e) {
                 // keine Grix-Tastenkürzel beim Tippen in Feldern oder bei offenem Dialog
-                if ($(e.target).is('input, textarea, select, [contenteditable]') || $('.grix_dialog[open]').length) return;
+                if ($(e.target).is('input, textarea, select, [contenteditable]') || $('dialog[open]').length || $('#grix_ce_popup').is('.is-open')) return;
 
                 var key = e.keyCode;
                 //console.log(key);
 
-                if (arResKeys.indexOf(key) != -1 && !boLbActive) {
+                if (arResKeys.indexOf(key) != -1) {
 
                     // save
                     if ((e.ctrlKey || e.metaKey) && e.which == 83) $('input.grix_save').trigger('click');
@@ -890,6 +890,329 @@
         // general functions
 
 
+        // ------------------------------------------------------------------
+        // Sichtbarkeit von Inhaltselementen (Feld invisible, Anzeigen ab/bis)
+        // ------------------------------------------------------------------
+
+        function fmtDate(nrTs) {
+            return new Date(nrTs * 1000).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'short', timeStyle: 'short' });
+        }
+
+        // Status aus der versteckten Elementliste (data-invisible, data-start, data-stop):
+        // visible, hidden (ausgeblendet), scheduled (noch nicht sichtbar), expired (abgelaufen)
+        function ceState(stCeId) {
+            var $ce = $('.grix_celist [data-ceid="' + stCeId + '"]').first();
+            var ob = {
+                invisible: String($ce.attr('data-invisible')) === '1',
+                start: parseInt($ce.attr('data-start'), 10) || 0,
+                stop: parseInt($ce.attr('data-stop'), 10) || 0,
+                state: 'visible',
+                text: ''
+            };
+            var nrNow = Date.now() / 1000;
+            if (ob.invisible) {
+                ob.state = 'hidden';
+                ob.text = t('js_ceHidden');
+            } else if (ob.start && ob.start > nrNow) {
+                ob.state = 'scheduled';
+                ob.text = t('js_ceScheduled').replace('%s', fmtDate(ob.start));
+            } else if (ob.stop && ob.stop <= nrNow) {
+                ob.state = 'expired';
+                ob.text = t('js_ceExpired').replace('%s', fmtDate(ob.stop));
+            }
+            return ob;
+        }
+
+        // Status auch an den Kacheln im Dialog „Inhaltselemente importieren“ zeigen
+        function syncLbCeStates() {
+            $('.grix__lb-ce').each(function() {
+                var obState = ceState(String($(this).data('ceid')));
+                $(this).toggleClass('is-invisible', obState.state != 'visible')
+                    .find('.grix__lb-ce-state').text(obState.text);
+            });
+        }
+
+        // Umschalten über Contaos eigenes „Auge“ (act=toggle): Rechte, Versionen und
+        // Callbacks bleiben erhalten. Danach den tatsächlichen Stand vom Server holen.
+        function toggleCeVisibility(stCeId, $btn) {
+            if (!stCeId || $btn.hasClass('is-busy')) return;
+            var boBefore = ceState(stCeId).invisible;
+            $btn.addClass('is-busy');
+
+            var stUrl = window.location.pathname + '?' + $.param({
+                do: 'article',
+                table: 'tl_content',
+                act: 'toggle',
+                field: 'invisible',
+                id: stCeId,
+                rt: Contao.request_token
+            });
+
+            fetch(stUrl, { credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
+                .catch(function() {})
+                .then(function() {
+                    return $.ajax({
+                        url: grixUrl('ce-status'),
+                        type: 'POST',
+                        dataType: 'json',
+                        data: { articleId: obCfg.articleId, ids: [stCeId], REQUEST_TOKEN: Contao.request_token }
+                    });
+                })
+                .then(function(data) {
+                    var obNew = data && data.data ? data.data[stCeId] : null;
+                    if (obNew) {
+                        $('.grix_celist [data-ceid="' + stCeId + '"]').attr({
+                            'data-invisible': obNew.invisible ? '1' : '0',
+                            'data-start': obNew.start,
+                            'data-stop': obNew.stop
+                        });
+                    }
+                    drawGrix();
+                    syncLbCeStates();
+                    if (!obNew || obNew.invisible === boBefore) window.alert(t('js_ceToggleError'));
+                }, function() {
+                    $btn.removeClass('is-busy');
+                    window.alert(t('js_ceToggleError'));
+                });
+        }
+
+        // ------------------------------------------------------------------
+        // Menü „Weitere Aktionen“ eines Inhaltselements (Popover)
+        // ------------------------------------------------------------------
+        var $ceMenuTrigger = null;
+
+        function ceMenu() {
+            var $menu = $('#grix_ce_popup');
+            if ($menu.length) return $menu;
+
+            var arItems = [
+                ['insert', 'js_ceNewAfter', 'js_insertCeAfter'],
+                ['duplicate', 'js_ceDuplicate', 'js_ceDuplicateHint'],
+                ['alias', 'js_ceAlias', 'js_ceAliasHint'],
+                ['-'],
+                ['remove', 'js_ceRemove', 'js_ceRemoveHint'],
+                ['delete', 'js_ceDelete', 'js_ceDeleteHint']
+            ];
+            $menu = $("<div class='grix_ce_popup' id='grix_ce_popup' popover role='menu'></div>").attr('aria-label', t('js_ceMore'));
+            arItems.forEach(function(ar) {
+                if (ar[0] == '-') {
+                    $menu.append("<div class='grix_ce_popup__sep' role='separator'></div>");
+                    return;
+                }
+                $("<button type='button' role='menuitem' class='grix_ce_popup__item'></button>")
+                    .addClass('grix_ce_popup__item--' + ar[0])
+                    .attr('data-action', ar[0])
+                    .attr('title', ar[2] ? t(ar[2]) : '')
+                    .text(t(ar[1]))
+                    .appendTo($menu);
+            });
+            $('body').append($menu);
+
+            $menu.on('click', '.grix_ce_popup__item', function(e) {
+                e.preventDefault();
+                var stAction = $(this).data('action');
+                var stPath = $menu.data('path');
+                var stCeId = $menu.data('ceid');
+                $menu[0].hidePopover();
+                ceAction(stAction, stPath, stCeId);
+            });
+
+            // Pfeiltasten im Menü
+            $menu.on('keydown', function(e) {
+                var $items = $menu.find('.grix_ce_popup__item');
+                var ix = $items.index(document.activeElement);
+                if (e.key == 'ArrowDown') ix = ix < $items.length - 1 ? ix + 1 : 0;
+                else if (e.key == 'ArrowUp') ix = ix > 0 ? ix - 1 : $items.length - 1;
+                else if (e.key == 'Home') ix = 0;
+                else if (e.key == 'End') ix = $items.length - 1;
+                else return;
+                e.preventDefault();
+                $items.eq(ix).trigger('focus');
+            });
+
+            // beim Schließen (auch Escape oder Klick daneben) den Fokus zurückgeben
+            $menu.on('toggle', function(e) {
+                var boOpen = e.originalEvent && e.originalEvent.newState == 'open';
+                $menu.toggleClass('is-open', boOpen);
+                if ($ceMenuTrigger) $ceMenuTrigger.attr('aria-expanded', boOpen ? 'true' : 'false');
+                if (!boOpen && $ceMenuTrigger && $ceMenuTrigger[0].isConnected && $menu[0].contains(document.activeElement) === false) {
+                    $ceMenuTrigger.trigger('focus');
+                }
+            });
+
+            return $menu;
+        }
+
+        // ------------------------------------------------------------------
+        // Verzögerter Tooltip (statt title), z. B. für „⋯“
+        // ------------------------------------------------------------------
+        var tipTimer = null;
+
+        function showTipLater($el) {
+            hideTip();
+            tipTimer = window.setTimeout(function() {
+                // nicht, wenn das Menü dieses Buttons offen ist
+                if (!$el[0].isConnected || $el.attr('aria-expanded') == 'true') return;
+                var $tip = $('#grix_tip');
+                if (!$tip.length) $tip = $("<div class='grix_tip' id='grix_tip' role='tooltip'></div>").appendTo('body');
+                $tip.text($el.attr('data-grix-tip')).addClass('is-visible');
+                var r = $el[0].getBoundingClientRect();
+                var nrW = $tip[0].offsetWidth;
+                var nrLeft = Math.max(8, Math.min(r.left + r.width / 2 - nrW / 2, window.innerWidth - nrW - 8));
+                $tip.css({ left: nrLeft + 'px', top: (r.bottom + 6) + 'px' });
+            }, 1200);
+        }
+
+        function hideTip() {
+            window.clearTimeout(tipTimer);
+            $('#grix_tip').removeClass('is-visible');
+        }
+
+        function openCeMenu($btn) {
+            var $menu = ceMenu();
+            var elMenu = $menu[0];
+            var $ce = $btn.closest('.x.ce');
+
+            if (elMenu.matches(':popover-open')) {
+                elMenu.hidePopover();
+                if ($ceMenuTrigger && $ceMenuTrigger[0] === $btn[0]) return;
+            }
+
+            $ceMenuTrigger = $btn;
+            $menu.data('path', String($ce.data('id'))).data('ceid', String($ce.data('ceid')));
+
+            // Inhaltselement aus einem anderen Artikel (importiert): nicht von hier aus löschen
+            $menu.find('.grix_ce_popup__item--delete').prop('hidden', isForeignCE(String($ce.data('ceid'))));
+            elMenu.showPopover();
+
+            // unter dem Button, rechtsbündig; am Bildschirmrand zur anderen Seite
+            var r = $btn[0].getBoundingClientRect();
+            var nrW = elMenu.offsetWidth, nrH = elMenu.offsetHeight;
+            var nrLeft = Math.max(8, Math.min(r.right - nrW, window.innerWidth - nrW - 8));
+            var nrTop = r.bottom + 4;
+            if (nrTop + nrH > window.innerHeight - 8) nrTop = Math.max(8, r.top - nrH - 4);
+            $menu.css({ left: nrLeft + 'px', top: nrTop + 'px' });
+
+            $menu.find('.grix_ce_popup__item').first().trigger('focus');
+
+            // beim Scrollen schließen (das Menü ist fest positioniert)
+            $(window).off('scroll.grixmenu').one('scroll.grixmenu', function() {
+                if (elMenu.matches(':popover-open')) elMenu.hidePopover();
+            });
+        }
+
+        // gehört das Inhaltselement zu einem anderen Artikel?
+        function isForeignCE(stCeId) {
+            var nrPid = parseInt($('.grix_celist [data-ceid="' + stCeId + '"]').first().attr('data-pid'), 10) || 0;
+            return nrPid > 0 && nrPid != parseInt(obCfg.articleId, 10);
+        }
+
+        function ceAction(stAction, stPath, stCeId) {
+            var $menuEl = $grix.find(".ce_menu[data-id='" + stPath + "']");
+            if (stAction == 'insert') addCE($menuEl);
+            if (stAction == 'remove') removeElement($menuEl);
+            if (stAction == 'alias') aliasCE(stPath);
+            if (stAction == 'duplicate') duplicateCE(stPath, stCeId);
+            if (stAction == 'delete') deleteCE(stPath, stCeId);
+        }
+
+        // Alias: dasselbe Inhaltselement ein weiteres Mal direkt dahinter einfügen
+        function aliasCE(stPath) {
+            var obEl = getTarget(stPath);
+            var obP = getTarget(stPath, 1);
+            obP.elements.splice(getIndex(stPath) + 1, 0, JSON.parse(JSON.stringify(obEl)));
+            arCEsUsed.push(String(obEl.id));
+            drawGrix();
+        }
+
+        // Adresse einer Contao-Aktion für ein Inhaltselement des Artikels
+        function contentActionUrl(obParams) {
+            return window.location.pathname + '?' + $.param($.extend({ do: 'article', table: 'tl_content', rt: Contao.request_token }, obParams));
+        }
+
+        // Duplizieren: echtes neues Inhaltselement über Contaos „Kopieren“ (direkt hinter
+        // dem Original), im Raster dahinter einfügen, Raster speichern und neu laden
+        function duplicateCE(stPath, stCeId) {
+            $grix.addClass('is-busy');
+            // Kopie direkt hinter das Original; bei einem Element aus einem anderen
+            // Artikel stattdessen in diesen Artikel kopieren
+            var obCopy = isForeignCE(stCeId) ? { mode: 2, pid: obCfg.articleId } : { mode: 1, pid: stCeId };
+            fetch(contentActionUrl($.extend({ act: 'copy', id: stCeId }, obCopy)), { credentials: 'same-origin' })
+                .then(function(res) {
+                    // Contao leitet nach dem Kopieren zur Bearbeitung der Kopie weiter (…act=edit&id=NEU)
+                    var obUrl = new URL(res.url, window.location.href);
+                    var stNewId = obUrl.searchParams.get('act') == 'edit' ? obUrl.searchParams.get('id') : null;
+                    if (!res.ok || !stNewId || stNewId == stCeId) throw new Error('copy');
+
+                    var obCopy = JSON.parse(JSON.stringify(getTarget(stPath)));
+                    obCopy.id = String(stNewId);
+                    getTarget(stPath, 1).elements.splice(getIndex(stPath) + 1, 0, obCopy);
+                    arCEsUsed.push(String(stNewId));
+                    drawGrix();
+
+                    return $.ajax({
+                        url: grixUrl('insert'),
+                        type: 'POST',
+                        dataType: 'json',
+                        data: { grixJs: $('#ctrl_grixJson').val(), articleId: obCfg.articleId, ceId: stNewId, REQUEST_TOKEN: Contao.request_token }
+                    });
+                })
+                .then(function() {
+                    // neu laden, damit die Vorschau der Kopie erscheint
+                    window.location.reload();
+                }, function() {
+                    $grix.removeClass('is-busy');
+                    window.alert(t('js_ceDuplicateError'));
+                });
+        }
+
+        // Löschen: Inhaltselement über Contaos „Löschen“ entfernen (lässt sich unter
+        // „Wiederherstellen“ zurückholen), alle Vorkommen aus dem Raster nehmen und speichern
+        function deleteCE(stPath, stCeId) {
+            var stLabel = $('#grixce_' + stCeId).data('label') || '';
+            if (!window.confirm(t('js_ceDeleteConfirm').replace('%s', stLabel).replace('%s', stCeId))) return;
+
+            $grix.addClass('is-busy');
+            fetch(contentActionUrl({ act: 'delete', id: stCeId }), { credentials: 'same-origin' })
+                .catch(function() {})
+                .then(function() {
+                    return $.ajax({
+                        url: grixUrl('ce-status'),
+                        type: 'POST',
+                        dataType: 'json',
+                        data: { articleId: obCfg.articleId, ids: [stCeId], REQUEST_TOKEN: Contao.request_token }
+                    });
+                })
+                .then(function(data) {
+                    if (data && data.data && data.data[stCeId]) throw new Error('delete');
+
+                    // alle Vorkommen (auch Aliase) aus dem Raster entfernen
+                    (function strip(arEls) {
+                        for (var i = arEls.length - 1; i >= 0; i--) {
+                            if (arEls[i].type == 'ce' && String(arEls[i].id) == String(stCeId)) arEls.splice(i, 1);
+                            else if (arEls[i].elements) strip(arEls[i].elements);
+                        }
+                    })(obData);
+                    arCEsUsed = arCEsUsed.filter(function(id) { return String(id) != String(stCeId); });
+                    $('.grix_celist [data-ceid="' + stCeId + '"], .grix__lb-ce[data-ceid="' + stCeId + '"]').remove();
+                    deselect();
+                    drawGrix();
+
+                    return $.ajax({
+                        url: grixUrl('save'),
+                        type: 'POST',
+                        dataType: 'json',
+                        data: { articleId: obCfg.articleId, grixjs: $('#ctrl_grixJson').val(), REQUEST_TOKEN: Contao.request_token }
+                    });
+                })
+                .then(function() {
+                    $grix.removeClass('is-busy');
+                }, function() {
+                    $grix.removeClass('is-busy');
+                    window.alert(t('js_ceDeleteError'));
+                });
+        }
+
         function editElement(el) {
 
             // save the current status
@@ -928,7 +1251,6 @@
         }
 
         function adjustRow(obRow, obCfgLb) {
-            boLbActive = false;
             // add the choosen css classes to the row
             obRow.classes = obCfgLb.arClasses;
             // console.log(obRow);
@@ -966,7 +1288,6 @@
                 obCE.id = String(obLbCfg.arCEs[i]);
 
                 obCol.elements.push(obCE);
-                $('#grixce_' + obLbCfg.arCEs[i]).clone().appendTo('.grix_celist');
 
                 arCEsUsed.push(String(obLbCfg.arCEs[i]));
             };
@@ -1150,20 +1471,24 @@
             })
 
             $('.adj_row').click(function(e) {
-                boLbActive = true;
                 obCfg.grixLightbox.activate({
                     'obTarget': getTarget($(this).parent()),
-                    'callBackFunction': adjustRow
+                    'callBackFunction': adjustRow,
+                    'title': t('js_configureRow')
                 });
                 e.preventDefault();
                 e.stopPropagation();
             })
 
+            // Kacheln aus einem anderen Artikel geladen: deren Status zeigen
+            $(document).off('grix:lb-ces-loaded.grix').on('grix:lb-ces-loaded.grix', syncLbCeStates);
+
             $('.adj_col').click(function(e) {
-                boLbActive = true;
+                syncLbCeStates();
                 obCfg.grixLightbox.activate({
                     'obTarget': getTarget($(this).parent()),
                     'callBackFunction': adjustCol,
+                    'title': t('js_configureCol'),
                     // IDs aller Inhaltselemente, die schon im Raster stehen
                     'arUsedCEs': scanForCEs({ elements: obData }, [])
                 });
@@ -1181,6 +1506,26 @@
 
 
             // general
+
+            // Menü „Weitere Aktionen“ eines Inhaltselements
+            $('.more_ele').click(function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                hideTip();
+                openCeMenu($(this));
+            })
+
+            // verzögerter Tooltip für „⋯“ – erscheint nicht, wenn man gleich klickt
+            $('[data-grix-tip]')
+                .on('mouseenter', function() { showTipLater($(this)); })
+                .on('mouseleave pointerdown', hideTip);
+
+            // Inhaltselement ein-/ausblenden (wirkt sofort, wie das Auge in der Contao-Liste)
+            $('.tog_ele').click(function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleCeVisibility(String($(this).closest('.x.ce').data('ceid')), $(this));
+            })
 
             $('.edi_ele').click(function(e) {
                 editElement($(this).parent());
@@ -1327,18 +1672,21 @@
                 if (obEl.type == "ce") {
                     var stNewId = (id == '' ? y : id + "_" + y);
                     var stCeHtml = $('#grixce_' + obEl.id).html();
-                    var stClass = "x ce";
+                    var obState = ceState(obEl.id);
+                    var stClass = "x ce" + (obState.state != 'visible' ? " is-" + obState.state : "");
 
-                    html += "<div class='" + stClass + "' data-id='" + stNewId + "' >\
+                    html += "<div class='" + stClass + "' data-id='" + stNewId + "' data-ceid='" + escHtml(String(obEl.id)) + "' >\
 								<div class='ce_content'>\
 								<div class='menu ce_menu cf' data-id='" + stNewId + "' >\
-									<span class='grix_lbl grix_lbl--ce'>" + escHtml($('#grixce_' + obEl.id).data('label') || '') + "</span>\
+									<span class='grix_lbl grix_lbl--ce'>" + escHtml($('#grixce_' + obEl.id).data('label') || '') + "</span>" +
+									((obCeCount[String(obEl.id)] || 0) > 1 ? "<span class='grix_ce_alias' title='" + escHtml(t('js_ceAliasCount').replace('%s', obCeCount[String(obEl.id)])) + "'>" + obCeCount[String(obEl.id)] + "×</span>" : "") + "\
 									<a class='btn edi_ele' title='" + escHtml(t('js_editCe')) + "' ></a>\
-									<a class='btn ins_ele' title='" + escHtml(t('js_insertCeAfter')) + "' ></a>\
-									<a class='btn del_ele' title='" + escHtml(t('js_removeCe')) + "' ></a>\
+									<a class='btn tog_ele" + (obState.invisible ? " is-off" : "") + "' role='button' aria-pressed='" + (obState.invisible ? "false" : "true") + "' title='" + escHtml(t(obState.invisible ? 'js_ceShow' : 'js_ceHide')) + "' ></a>\
+									<button type='button' class='btn more_ele' aria-haspopup='menu' aria-expanded='false' aria-controls='grix_ce_popup' data-grix-tip='" + escHtml(t('js_ceMore')) + "' aria-label='" + escHtml(t('js_ceMore')) + "'></button>\
 									<span class='db_info db_id'>" + stNewId + "</span>\
 								</div>\
-								<div class='ce_content-el'>" + stCeHtml + "</div>\
+								<div class='ce_content-el'>" + stCeHtml + "</div>" +
+								(obState.text ? "<div class='grix_ce_state' title='" + escHtml(obState.text) + "'>" + escHtml(obState.text) + "</div>" : "") + "\
 								</div>";
                     html += marginBand(obEl).html;
                     html +=	"</div>";
@@ -1558,6 +1906,12 @@
         }
 
         function drawGrix() {
+            // wie oft steht jedes Inhaltselement im Raster (mehrfach = Alias)
+            obCeCount = {};
+            scanForCEs({ elements: obData }, []).forEach(function(id) {
+                obCeCount[String(id)] = (obCeCount[String(id)] || 0) + 1;
+            });
+
             var stHtmlBe = createBeHtmlCode(obData, 0, '');
             var stHtmlFe = createFeHtmlCode(obData, 0, '');
             var stJson = JSON.stringify(obData);
@@ -1773,7 +2127,7 @@
     // nach dem Verlassen der Grix-Ansicht nicht auf anderen Backend-Seiten weiterlaufen
     function cleanup() {
         $(document).off('.grix');
-        $(window).off('.grix');
+        $(window).off('.grix').off('.grixmenu');
     }
 
     // bevor Turbo eine neue Seite rendert, aufräumen

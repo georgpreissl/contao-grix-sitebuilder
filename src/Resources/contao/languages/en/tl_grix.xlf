@@ -126,7 +126,46 @@
         <source>Clear selection</source>
       </trans-unit>
       <trans-unit id="tl_grix.lbChooseArticle">
-        <source>Choose article:</source>
+        <source>Content elements from</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbArticleSearch">
+        <source>Search article …</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbArticleCurrent">
+        <source>This article</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbArticleRecent">
+        <source>Recently used</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbArticleAll">
+        <source>All articles</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbArticleHits">
+        <source>Results</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbArticleNoResults">
+        <source>No article found</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbArticleCeOne">
+        <source>1 element</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbArticleCeMany">
+        <source>%d elements</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbArticleMore">
+        <source>%d more – refine your search</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbCEsNone">
+        <source>This article contains no content elements.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbTabColumns">
+        <source>Column layout</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbTabClasses">
+        <source>CSS classes</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.lbTabCEs">
+        <source>Import content elements</source>
       </trans-unit>
       <trans-unit id="tl_grix.lbChooseClasses">
         <source>Choose CSS classes</source>
@@ -222,10 +261,70 @@
         <source>Edit content element</source>
       </trans-unit>
       <trans-unit id="tl_grix.js_insertCeAfter">
-        <source>Insert content element after this one</source>
+        <source>Insert new content element after</source>
       </trans-unit>
       <trans-unit id="tl_grix.js_removeCe">
-        <source>Remove content element from the grid</source>
+        <source>Remove from grid</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceRemoveHint">
+        <source>Only remove it from the grid – the content element stays in the article</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceMore">
+        <source>More actions</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceNewAfter">
+        <source>New after</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceRemove">
+        <source>Remove</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceDuplicate">
+        <source>Duplicate</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceDuplicateHint">
+        <source>Copy as a new, independent content element</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceAlias">
+        <source>Create alias</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceAliasHint">
+        <source>Insert the same content element once more – changes to it apply everywhere</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceAliasCount">
+        <source>This content element appears %s times in the grid (alias)</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceDelete">
+        <source>Delete</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceDeleteHint">
+        <source>Delete the content element from the article</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceDeleteConfirm">
+        <source>Delete content element “%s” (ID %s)? It will be deleted from the article and removed from the grid. You can restore it in Contao under “Restore”.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceDuplicateError">
+        <source>The content element could not be duplicated.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceDeleteError">
+        <source>The content element could not be deleted.</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceHide">
+        <source>Hide content element (takes effect immediately)</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceShow">
+        <source>Show content element (takes effect immediately)</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceHidden">
+        <source>Hidden</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceScheduled">
+        <source>Visible from %s</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceExpired">
+        <source>Expired on %s</source>
+      </trans-unit>
+      <trans-unit id="tl_grix.js_ceToggleError">
+        <source>The visibility could not be changed.</source>
       </trans-unit>
       <trans-unit id="tl_grix.js_previewTitle">
         <source>Front end preview</source>

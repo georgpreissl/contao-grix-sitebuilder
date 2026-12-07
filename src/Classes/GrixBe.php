@@ -102,7 +102,8 @@ class GrixBe extends BackendModule
 
 
 		// get all the content elements of this article
-		$objCEs = ContentModel::findPublishedByPidAndTable($id,'tl_article');
+		// alle Inhaltselemente des Artikels, auch ausgeblendete (Grix zeigt ihren Status an)
+		$objCEs = ContentModel::findBy(array('pid=?', 'ptable=?'), array($id, 'tl_article'), array('order' => 'sorting'));
         $arrCEs = array();
 	    if ($objCEs == null)
 	    {
@@ -137,6 +138,12 @@ class GrixBe extends BackendModule
 				$arrCE['html'] = Controller::getContentElement($objCEsAll->current(),'main');
 				$arrCE['id'] = $objCEsAll->id;
 				$arrCE['type'] = $objCEsAll->type;
+				$arrCE['pid'] = (int) $objCEsAll->pid;
+
+				// Sichtbarkeit: ausgeblendet bzw. zeitgesteuert (Anzeigen ab/bis)
+				$arrCE['invisible'] = (bool) $objCEsAll->invisible;
+				$arrCE['start'] = (int) $objCEsAll->start;
+				$arrCE['stop'] = (int) $objCEsAll->stop;
 
 				// lesbarer Name des Elementtyps (wie in der Auswahl „Elementtyp“), sonst der technische Typ
 				$label = $GLOBALS['TL_LANG']['CTE'][$objCEsAll->type] ?? null;
@@ -193,7 +200,6 @@ class GrixBe extends BackendModule
 		$this->Template->action = StringUtil::ampersand(Environment::get('request'));
 
 		// lightbox data
-		$this->Template->allArticles = $this->getArticleAlias($id);
 		$this->Template->classes = $arrClasses;
 
 		// languages – back link
@@ -216,84 +222,5 @@ class GrixBe extends BackendModule
 
 		
 	}
-
-
-
-	/**
-	 * Get all articles and return them as array (article alias)
-	 * @param object
-	 * @return array
-	 */
-	public function getArticleAlias($id)
-	{
-		$arrPids = array();
-		$arrAlias = array();
-
-	    // $this->import('BackendUser', 'User');
-
-		$user = BackendUser::getInstance();
-
-
-
-
-		if (!$user->isAdmin)
-		{
-			foreach ($user->pagemounts as $pageId)
-			{
-				$arrPids[] = $pageId;
-				$arrPids = array_merge($arrPids, $this->Database->getChildRecords($pageId, 'tl_page'));
-			}
-
-			if (empty($arrPids))
-			{
-				return $arrAlias;
-			}
-
-			$objArticles = $this->Database->prepare("SELECT a.id, a.pid, a.title, a.inColumn, p.title AS parent FROM tl_article a LEFT JOIN tl_page p ON p.id=a.pid WHERE a.pid IN(". implode(',', array_map('intval', array_unique($arrPids))) .") ORDER BY parent, a.sorting")
-									   ->execute();
-		}
-		else
-		{
-			$objArticles = $this->Database->prepare("SELECT a.id, a.pid, a.title, a.inColumn, p.title AS parent FROM tl_article a LEFT JOIN tl_page p ON p.id=a.pid ORDER BY parent, a.sorting")
-									   ->execute();
-		}
-
-		if ($objArticles->numRows)
-		{
-			$this->loadLanguageFile('tl_article');
-
-			while ($objArticles->next())
-			{
-					$result = $this->Database->prepare("SELECT * FROM tl_content WHERE pid=?")->execute($objArticles->id);
-					if ($result->numRows) 
-					{
-						$key = $objArticles->parent . ' (ID ' . $objArticles->pid . ')';
-						if ($id == $objArticles->id ) 
-						{
-							
-							// show the current edited article as first option in the dropdown
-							$arrCurrent = array();
-							// $arrCurrent[$key][$objArticles->id] = $objArticles->title . ' (' . ($GLOBALS['TL_LANG']['tl_article'][$objArticles->inColumn] ?: $objArticles->inColumn) . ', ID ' . $objArticles->id . ')';
-							$arrCurrent[$key][$objArticles->id] = $objArticles->title . ' (ID ' . $objArticles->id . ')';
-							
-
-						} else {
-							$arrAlias[$key][$objArticles->id] = $objArticles->title . ' (ID ' . $objArticles->id . ')';
-
-						}
-					}
-			}
-
-			if (isset($arrCurrent)) 
-			{
-				$arrAlias = array_merge($arrCurrent, $arrAlias);
-			}
-		}
-		
-		return $arrAlias;
-	}
-
-
-
 
 }
